@@ -1,6 +1,7 @@
 import { PipecatClient } from "@pipecat-ai/client-js";
 import { SmallWebRTCTransport } from "@pipecat-ai/small-webrtc-transport";
 import type { BotState, InterviewPhase, RtcTicketResponse } from "../types";
+import { apiUrl } from "./api";
 
 export interface VoiceClientHandlers {
   onPhase: (phase: InterviewPhase) => void;
@@ -108,7 +109,7 @@ export class VoiceSessionClient {
 
     await this.client.connect({
       webrtcRequestParams: {
-        endpoint: ticket.offer_url,
+        endpoint: apiUrl(ticket.offer_url),
       },
     });
   }

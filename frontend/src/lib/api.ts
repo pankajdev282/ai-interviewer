@@ -12,6 +12,12 @@ import type {
 } from "../types";
 
 const STORAGE_KEY = "ai_interviewer_session";
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
+
+export function apiUrl(path: string): string {
+  if (!path.startsWith("/") || !API_BASE_URL) return path;
+  return `${API_BASE_URL}${path}`;
+}
 
 export class ApiError extends Error {
   status: number;
@@ -35,8 +41,7 @@ async function parseError(res: Response): Promise<string> {
 }
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  console.log("url", url);
-  const res = await fetch(url, init);
+  const res = await fetch(apiUrl(url), init);
   if (!res.ok) {
     throw new ApiError(await parseError(res), res.status);
   }
@@ -226,7 +231,7 @@ export async function endSession(creds: SessionCredentials): Promise<{ status: s
 export async function getReport(
   creds: SessionCredentials
 ): Promise<{ ready: true; data: ReportData } | { ready: false }> {
-  const res = await fetch(`/api/sessions/${creds.sessionId}/report`, {
+  const res = await fetch(apiUrl(`/api/sessions/${creds.sessionId}/report`), {
     headers: { "X-Session-Token": creds.token },
   });
   if (res.status === 202) {
