@@ -12,7 +12,7 @@ import type {
 } from "../types";
 
 const STORAGE_KEY = "ai_interviewer_session";
-export const API_BASE_URL = ("https://ai-interviewer-laes.onrender.com" || "").replace(/\/+$/, "");
+export const API_BASE_URL = ("https://ai-interviewer-laes.onrender.com").replace(/\/+$/, "");
 
 export function apiUrl(path: string): string {
   if (!path.startsWith("/") || !API_BASE_URL) return path;
