@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-interviewer-backend"
+version = "0.1.0"
+description = "FastAPI + LangGraph + Pipecat backend for AI Interviewer"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "python-multipart>=0.0.12",
+    "python-dotenv>=1.0.1",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "sqlalchemy[asyncio]>=2.0.35",
+    "alembic>=1.14.0",
+    "psycopg[binary,pool]>=3.2.0",
+    "langgraph>=0.2.50",
+    "langgraph-checkpoint-postgres>=2.0.10",
+    "langchain>=0.3.10",
+    "langchain-openai>=0.2.10",
+    "langchain-anthropic>=0.3.0",
+    "langchain-google-genai>=2.0.5",
+    "langsmith>=0.2.0",
+    "pdfplumber>=0.11.4",
+    "python-docx>=1.1.2",
+]
+
+[project.optional-dependencies]
+voice = [
+    "pipecat-ai[webrtc,deepgram,silero]>=0.0.55",
+]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "httpx>=0.28.0",
+    "aiosqlite>=0.20.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
