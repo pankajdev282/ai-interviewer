@@ -53,9 +53,9 @@ class Settings(BaseSettings):
     turn_password: str = ""
 
     # Interview limits
-    interview_target_minutes: int = 18
-    interview_soft_wrap_minutes: int = 16
-    interview_max_minutes: int = 20
+    interview_target_minutes: int = 7
+    interview_soft_wrap_minutes: int = 6
+    interview_max_minutes: int = 7
     max_concurrent_sessions: int = 5
     session_retention_days: int = 30
     rtc_ticket_ttl_seconds: int = 120

@@ -1,5 +1,5 @@
 Using the JD, candidate profile, and skill overlap, create a structured interview plan:
-- 1 intro question (phase: "intro", warm greeting and "tell me about yourself" or brief background)
+- 1 intro question (phase: "intro", MUST be exactly: "Tell me about yourself.")
 - 2 to 3 project questions (phase: "projects", MUST name a real project from the resume, ask about the candidate's own role, design choices, and problems solved)
 - 3 technical questions (phase: "technical", JD must-have skills, especially those claimed on the resume; if a must-have skill is missing from the resume, include one fair question on it)
 - 2 scenario questions (phase: "scenario", realistic production problems built specifically from the JD)

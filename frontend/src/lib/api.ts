@@ -12,7 +12,7 @@ import type {
 } from "../types";
 
 const STORAGE_KEY = "ai_interviewer_session";
-export const API_BASE_URL = ("https://ai-interviewer-laes.onrender.com").replace(/\/+$/, "");
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8000").replace(/\/+$/, "");
 
 export function apiUrl(path: string): string {
   if (!path.startsWith("/") || !API_BASE_URL) return path;

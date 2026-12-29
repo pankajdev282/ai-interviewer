@@ -82,7 +82,7 @@ async def generate_plan(state: PreparationState) -> dict[str, Any]:
         (q.model_dump() for q in result.questions),
         key=lambda q: PHASE_ORDER.index(q["phase"]) if q["phase"] in PHASE_ORDER else 99,
     )
-    # Guarantee unique IDs
+    # Guarantee unique IDs and always open with "Tell me about yourself."
     for idx, q in enumerate(ordered, start=1):
         if not q.get("id"):
             q["id"] = f"{q['phase']}_{idx}"
@@ -91,6 +91,8 @@ async def generate_plan(state: PreparationState) -> dict[str, Any]:
         if q["id"] in seen:
             q["id"] = f"{q['phase']}_{idx}"
         seen.add(q["id"])
+    if ordered and ordered[0].get("phase") == "intro":
+        ordered[0]["question"] = "Tell me about yourself."
 
     return {"plan": ordered, "attempts": state.get("attempts", 0) + 1}
 
