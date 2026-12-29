@@ -386,7 +386,7 @@ export function Interview({ creds, initialMode, jobTitle, onComplete }: Intervie
                   <span
                     className={`rounded-full px-2 py-0.5 text-[11px] font-medium transition-colors ${
                       current
-                        ? "bg-sky-300 text-slate-950 text-white"
+                        ? "bg-sky-300 text-slate-950 "
                         : done
                           ? "bg-emerald-50 text-emerald-700"
                           : "bg-white/10 text-slate-400"
@@ -513,7 +513,7 @@ export function Interview({ creds, initialMode, jobTitle, onComplete }: Intervie
                   isAnswering
                     ? "bg-rose-600 text-white hover:bg-rose-700"
                     : canStartAnswer
-                      ? "bg-sky-300 text-slate-950 text-white hover:bg-sky-200"
+                      ? "bg-sky-300 text-slate-950  hover:bg-sky-200"
                       : "bg-slate-200 text-slate-300"
                 }`}
               >
@@ -619,7 +619,7 @@ export function Interview({ creds, initialMode, jobTitle, onComplete }: Intervie
               <button
                 type="submit"
                 disabled={sending || !draft.trim()}
-                className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-sky-300 text-slate-950 px-4 text-sm font-semibold text-white transition hover:bg-sky-200 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-sky-300 text-slate-950 px-4 text-sm font-semibold  transition hover:bg-sky-200 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Send className="h-4 w-4" />
                 Send

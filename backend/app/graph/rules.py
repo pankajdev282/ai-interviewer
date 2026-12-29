@@ -7,18 +7,18 @@ from typing import Any, Optional
 
 PHASE_ORDER = [
     "intro",
-    "projects",
     "technical",
+    "projects",
     "scenario",
     "candidate_questions",
     "closing",
 ]
 
-# Cumulative minute cutoffs matching Section 7 (1.5, 6, 5, 4, 1, 0.5 = 18 min)
+# Cumulative minute cutoffs matching the ordered flow: intro -> technical -> projects -> scenario -> end
 PHASE_END_MINUTES = {
     "intro": 1.5,
-    "projects": 7.5,
-    "technical": 12.5,
+    "technical": 6.5,
+    "projects": 12.5,
     "scenario": 16.5,
     "candidate_questions": 17.5,
     "closing": 18.0,

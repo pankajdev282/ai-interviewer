@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AlertCircle, ArrowLeft, Loader2, Lock, Mail, User } from "lucide-react";
+import { AlertCircle, Loader2, Lock, Mail, User } from "lucide-react";
 import { ApiError, loginUser, loginWithGoogle, registerUser, type UserProfile } from "../lib/api";
 
 declare global {
@@ -110,37 +110,55 @@ export function Auth({ onSuccess, onBack }: AuthProps) {
   };
 
   return (
-    <div className="mx-auto max-w-md px-4 py-12 sm:px-6">
-      {onBack && (
-        <button
-          type="button"
-          onClick={onBack}
-          className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-slate-400 transition-colors hover:text-white"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to home
-        </button>
-      )}
-
-      <div className="rounded-2xl border border-white/12 bg-slate-950/75 p-6 shadow-[0_24px_80px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:p-8">
-        <div className="mb-6 text-center">
+    <div className="mx-auto max-w-lg px-4 py-12 sm:px-6">
+      <div className="rounded-2xl border border-white/12 bg-slate-950/75 p-6 shadow-[0_24px_80px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:p-10">
+        <div className="mb-6 flex flex-col items-center text-center">
+          <img
+            src="/logo.png"
+            alt="Interviewzz logo"
+            className="mb-4 h-16 w-16 object-contain"
+          />
           <h1 className="font-serif text-[28px] font-medium tracking-tight text-white">
-            {mode === "login" ? "Sign in" : "Create account"}
+            Welcome to Interviewzz
           </h1>
-          <p className="mt-1.5 text-sm text-slate-400">
-            Keep your resumes and job descriptions saved under your account
-          </p>
+          <div className="relative mt-1.5 grid min-h-[2.5rem] place-items-center text-sm text-slate-400">
+            <p
+              className={`col-start-1 row-start-1 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                mode === "login"
+                  ? "translate-y-0 opacity-100"
+                  : "pointer-events-none -translate-y-1 opacity-0"
+              }`}
+            >
+              Sign in to access your interview practice platform
+            </p>
+            <p
+              className={`col-start-1 row-start-1 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                mode === "register"
+                  ? "translate-y-0 opacity-100"
+                  : "pointer-events-none translate-y-1 opacity-0"
+              }`}
+            >
+              Create an account to save your resumes and job descriptions
+            </p>
+          </div>
         </div>
 
-        <div className="mb-6 flex rounded-xl border border-white/10 bg-white/5 p-1">
+        <div className="relative mb-6 grid grid-cols-2 rounded-xl border border-white/10 bg-white/5 p-1">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-1 left-1 top-1 w-[calc(50%-4px)] rounded-lg bg-sky-300 shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{
+              transform: mode === "login" ? "translateX(0%)" : "translateX(100%)",
+            }}
+          />
           <button
             type="button"
             onClick={() => {
               setMode("login");
               setError(null);
             }}
-            className={`flex-1 rounded-lg py-1.5 text-sm font-medium transition-colors ${
-              mode === "login" ? "bg-sky-300 text-slate-950" : "text-slate-300 hover:text-white"
+            className={`relative z-10 rounded-lg py-1.5 text-sm font-medium transition-colors duration-200 ${
+              mode === "login" ? "text-slate-950" : "text-slate-300 hover:text-white"
             }`}
           >
             Sign in
@@ -151,8 +169,8 @@ export function Auth({ onSuccess, onBack }: AuthProps) {
               setMode("register");
               setError(null);
             }}
-            className={`flex-1 rounded-lg py-1.5 text-sm font-medium transition-colors ${
-              mode === "register" ? "bg-sky-300 text-slate-950" : "text-slate-300 hover:text-white"
+            className={`relative z-10 rounded-lg py-1.5 text-sm font-medium transition-colors duration-200 ${
+              mode === "register" ? "text-slate-950" : "text-slate-300 hover:text-white"
             }`}
           >
             Create account
@@ -166,15 +184,22 @@ export function Auth({ onSuccess, onBack }: AuthProps) {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {mode === "register" && (
-            <div>
+        <form onSubmit={handleSubmit}>
+          <div
+            className={`grid transition-[grid-template-rows,opacity,margin] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              mode === "register"
+                ? "mb-4 grid-rows-[1fr] opacity-100"
+                : "mb-0 grid-rows-[0fr] opacity-0 pointer-events-none"
+            }`}
+          >
+            <div className="overflow-hidden">
               <label className="mb-1.5 block text-xs font-medium text-slate-300">Full name</label>
               <div className="relative">
                 <User className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
                 <input
                   type="text"
-                  required
+                  required={mode === "register"}
+                  disabled={mode !== "register"}
                   minLength={2}
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
@@ -183,8 +208,9 @@ export function Auth({ onSuccess, onBack }: AuthProps) {
                 />
               </div>
             </div>
-          )}
+          </div>
 
+          <div className="space-y-4">
           <div>
             <label className="mb-1.5 block text-xs font-medium text-slate-300">Email</label>
             <div className="relative">
@@ -219,11 +245,27 @@ export function Auth({ onSuccess, onBack }: AuthProps) {
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-300 px-4 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-sky-200 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-300 px-4 py-2.5 text-sm font-semibold text-slate-950 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-sky-200 disabled:opacity-60"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            {mode === "login" ? "Sign in" : "Create account"}
+            <span className="relative grid place-items-center">
+              <span
+                className={`col-start-1 row-start-1 transition-all duration-200 ${
+                  mode === "login" ? "opacity-100" : "opacity-0"
+                }`}
+              >
+                Sign in
+              </span>
+              <span
+                className={`col-start-1 row-start-1 transition-all duration-200 ${
+                  mode === "register" ? "opacity-100" : "opacity-0"
+                }`}
+              >
+                Create account
+              </span>
+            </span>
           </button>
+          </div>
         </form>
 
         <div className="my-5 flex items-center gap-3">

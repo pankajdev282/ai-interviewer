@@ -203,7 +203,7 @@ export function DeviceCheck({ status, onStart, onBack }: DeviceCheckProps) {
             type="button"
             disabled={!status.voice_available}
             onClick={() => handleChoose("voice")}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-300 text-slate-950 px-6 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-sky-200 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-300 text-slate-950 px-6 py-3 text-sm font-semibold  shadow-xs transition hover:bg-sky-200 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Mic className="h-4 w-4" />
             Start Voice Interview

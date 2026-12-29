@@ -46,8 +46,13 @@ class Settings(BaseSettings):
     llm_fallback_model: str = ""
     llm_model: str = ""  # Legacy fallback if someone sets LLM_MODEL only
     openai_api_key: str = ""
+    openai_api_key_fallback: str = ""
     anthropic_api_key: str = ""
+    anthropic_api_key_fallback: str = ""
     google_api_key: str = ""
+    google_api_key_fallback: str = ""
+    groq_api_key: str = ""
+    groq_api_key_fallback: str = ""
 
     # LangSmith
     langsmith_tracing: bool = False

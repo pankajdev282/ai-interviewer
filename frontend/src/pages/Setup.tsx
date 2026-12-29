@@ -107,15 +107,15 @@ export function Setup({
           return;
         }
         if (status.status === "failed") {
-          setError(status.error_message || "Could not prepare your interview plan. Please retry.");
+          setError("Something went wrong");
           setPreparingCreds(null);
           setSubmitting(false);
           return;
         }
         setTimeout(poll, 1500);
-      } catch (err) {
+      } catch {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Lost connection while preparing.");
+          setError("Something went wrong");
           setPreparingCreds(null);
           setSubmitting(false);
         }
@@ -313,7 +313,7 @@ export function Setup({
       <div className="mb-8 text-center">
         <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-sky-300/30 bg-sky-300/10 px-3 py-1 text-xs font-medium text-sky-200">
           <Sparkles className="h-3.5 w-3.5" />
-          15–20 min AI technical interview
+          10 min AI technical interview
         </div>
         <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
           Practice for the role you want
@@ -376,7 +376,7 @@ export function Setup({
             <button
               type="button"
               onClick={onResumeExisting}
-              className="rounded-lg bg-sky-300 text-slate-950 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-200"
+              className="rounded-lg bg-sky-300 text-slate-950 px-3 py-1.5 text-xs font-medium  hover:bg-sky-200"
             >
               {existingSession.status === "completed" ? "View report" : "Resume"}
             </button>
@@ -538,7 +538,7 @@ export function Setup({
                         <FileText className="h-4 w-4 shrink-0 text-sky-300" />
                         <p className="truncate text-sm font-medium text-white">{item.label}</p>
                         {selected && (
-                          <span className="rounded-full bg-sky-300 text-slate-950 px-2 py-0.5 text-[10px] font-medium text-white">
+                          <span className="rounded-full bg-sky-300 text-slate-950 px-2 py-0.5 text-[10px] font-medium ">
                             Selected
                           </span>
                         )}
@@ -695,7 +695,7 @@ export function Setup({
                           </span>
                         )}
                         {selected && (
-                          <span className="rounded-full bg-sky-300 text-slate-950 px-2 py-0.5 text-[10px] font-medium text-white">
+                          <span className="rounded-full bg-sky-300 text-slate-950 px-2 py-0.5 text-[10px] font-medium ">
                             Selected
                           </span>
                         )}
@@ -746,8 +746,13 @@ export function Setup({
         <div className="flex flex-col items-stretch justify-end gap-3 pt-2 sm:flex-row sm:items-center">
           <button
             type="submit"
-            disabled={submitting}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-300 text-slate-950 px-6 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-sky-200 disabled:cursor-not-allowed disabled:opacity-60"
+            disabled={
+              submitting ||
+              !consent ||
+              !(resumeMode === "saved" ? Boolean(selectedResumeId) : Boolean(resume)) ||
+              !(jdMode === "saved" ? Boolean(selectedJdId) : jd.trim().length >= 100)
+            }
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-300 px-6 py-3 text-sm font-semibold text-slate-950 shadow-xs transition hover:bg-sky-200 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-sky-300"
           >
             {submitting ? (
               <>

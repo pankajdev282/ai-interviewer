@@ -68,8 +68,12 @@ export default function App() {
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
-  // Guard against navigating back to a screen whose session credentials were cleared
+  // Guard against navigating to auth when logged in, or to session screens without creds
   useEffect(() => {
+    if (step === "auth" && user) {
+      setStep("setup", true);
+      return;
+    }
     if ((step === "device-check" || step === "interview" || step === "report") && !creds) {
       setStep(user ? "setup" : "landing", true);
     }
@@ -155,7 +159,7 @@ export default function App() {
           : "flex min-h-screen flex-col bg-[#070a0f] text-slate-100"
       }
     >
-      {!isFullscreenInterview && (
+      {!isFullscreenInterview && step !== "auth" && (
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#070a0f]/80 backdrop-blur-md no-print">
         <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:px-6">
           <button
@@ -165,12 +169,12 @@ export default function App() {
           >
             <img
               src="/logo.png"
-              alt="interviewzz logo"
+              alt="Interviewzz logo"
               className="h-11 w-11 object-contain"
             />
             <div>
               <p className="text-xl font-semibold leading-none tracking-tight text-white">
-                interviewzz
+                Interviewzz
               </p>
             </div>
           </button>
@@ -231,12 +235,12 @@ export default function App() {
           />
         )}
 
-        {step === "auth" && (
+        {step === "auth" && !user && (
           <Auth
             onBack={() => setStep("landing")}
             onSuccess={(profile) => {
               setUser(profile);
-              setStep("setup");
+              setStep("setup", true);
             }}
           />
         )}
@@ -286,17 +290,17 @@ export default function App() {
         {step === "report" && creds && <Report creds={creds} onStartNew={handleReset} />}
       </main>
 
-      {!isFullscreenInterview && (
+      {!isFullscreenInterview && step !== "auth" && (
         <footer className="relative z-10 border-t border-white/10 bg-[#070a0f]/80 text-slate-400 backdrop-blur-md no-print">
           <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-xs sm:flex-row sm:px-6">
             <div className="flex items-center gap-2.5">
               <img
                 src="/logo.png"
-                alt="interviewzz logo"
+                alt="Interviewzz logo"
                 className="h-6 w-6 object-contain"
               />
               <span className="font-medium text-slate-200">
-                interviewzz
+                Interviewzz
               </span>
             </div>
 
@@ -327,7 +331,7 @@ export default function App() {
             </div>
 
             <p className="font-mono text-[11px] tabular-nums">
-              © {new Date().getFullYear()} interviewzz
+              © {new Date().getFullYear()} Interviewzz
             </p>
           </div>
         </footer>

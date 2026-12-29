@@ -54,8 +54,30 @@ def configure_langsmith_env() -> None:
         os.environ.setdefault("LANGSMITH_TRACING", "false")
 
 
+def _keys_for_model(model_name: str) -> list[str]:
+    settings = get_settings()
+    if model_name.startswith("google_genai:"):
+        keys = [settings.google_api_key, settings.google_api_key_fallback]
+    elif model_name.startswith("openai:"):
+        keys = [settings.openai_api_key, settings.openai_api_key_fallback]
+    elif model_name.startswith("anthropic:"):
+        keys = [settings.anthropic_api_key, settings.anthropic_api_key_fallback]
+    elif model_name.startswith("groq:"):
+        keys = [settings.groq_api_key, settings.groq_api_key_fallback]
+    else:
+        return [""]
+    cleaned: list[str] = []
+    for k in keys:
+        k = (k or "").strip()
+        if k and k not in cleaned:
+            cleaned.append(k)
+    return cleaned or [""]
+
+
 @lru_cache
-def _get_structured_model(model_name: str, schema: Type[BaseModel], timeout: float) -> Any:
+def _get_structured_model(
+    model_name: str, schema: Type[BaseModel], timeout: float, api_key: str = ""
+) -> Any:
     from langchain.chat_models import init_chat_model
 
     configure_langsmith_env()
@@ -67,10 +89,15 @@ def _get_structured_model(model_name: str, schema: Type[BaseModel], timeout: flo
         os.environ["ANTHROPIC_API_KEY"] = settings.anthropic_api_key
     if settings.google_api_key and not os.environ.get("GOOGLE_API_KEY"):
         os.environ["GOOGLE_API_KEY"] = settings.google_api_key
+    if settings.groq_api_key and not os.environ.get("GROQ_API_KEY"):
+        os.environ["GROQ_API_KEY"] = settings.groq_api_key
 
     # Gemini API rejects manually set deadlines below 10s with 400 INVALID_ARGUMENT
     sdk_timeout = max(timeout, 12.0) if model_name.startswith("google_genai:") else timeout
-    model = init_chat_model(model_name, timeout=sdk_timeout, max_retries=1)
+    kwargs: dict[str, Any] = {"timeout": sdk_timeout, "max_retries": 1}
+    if api_key:
+        kwargs["api_key"] = api_key
+    model = init_chat_model(model_name, **kwargs)
     return model.with_structured_output(schema)
 
 
@@ -112,28 +139,37 @@ async def invoke_structured(
 
     last_exc: Exception | None = None
     for idx, model_name in enumerate(candidates):
-        runnable = _get_structured_model(model_name, schema, effective_timeout)
-        attempts = 2 if idx == 0 else 1
-        for attempt in range(attempts):
-            try:
-                return await asyncio.wait_for(
-                    runnable.ainvoke([("system", system_prompt), ("human", human_prompt)], config=config),
-                    timeout=effective_timeout + 2.0,
-                )
-            except Exception as exc:
-                last_exc = exc
-                if not _is_transient_error(exc):
-                    raise
-                logger.warning(
-                    "Transient LLM error on %s (attempt %d/%d): %s: %s",
+        api_keys = _keys_for_model(model_name)
+        for key_idx, api_key in enumerate(api_keys):
+            runnable = _get_structured_model(model_name, schema, effective_timeout, api_key)
+            attempts = 2 if (idx == 0 and key_idx == 0) else 1
+            for attempt in range(attempts):
+                try:
+                    return await asyncio.wait_for(
+                        runnable.ainvoke([("system", system_prompt), ("human", human_prompt)], config=config),
+                        timeout=effective_timeout + 2.0,
+                    )
+                except Exception as exc:
+                    last_exc = exc
+                    if not _is_transient_error(exc):
+                        raise
+                    logger.warning(
+                        "Transient LLM error on %s (key #%d, attempt %d/%d): %s: %s",
+                        model_name,
+                        key_idx + 1,
+                        attempt + 1,
+                        attempts,
+                        type(exc).__name__,
+                        str(exc)[:180],
+                    )
+                    if attempt + 1 < attempts:
+                        await asyncio.sleep(1.0)
+            if key_idx + 1 < len(api_keys):
+                logger.info(
+                    "Switching to fallback API key (#%d) for %s after transient error.",
+                    key_idx + 2,
                     model_name,
-                    attempt + 1,
-                    attempts,
-                    type(exc).__name__,
-                    str(exc)[:180],
                 )
-                if attempt + 1 < attempts:
-                    await asyncio.sleep(1.0)
         if idx + 1 < len(candidates):
             logger.info("Falling back to %s after transient error on %s", candidates[idx + 1], model_name)
 

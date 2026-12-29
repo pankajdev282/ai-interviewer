@@ -36,6 +36,7 @@ export function Report({ creds, onStartNew }: ReportProps) {
   const [report, setReport] = useState<ReportData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showTranscript, setShowTranscript] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
@@ -62,14 +63,14 @@ export function Report({ creds, onStartNew }: ReportProps) {
   }, [creds]);
 
   const handleDelete = async () => {
-    if (!window.confirm("Permanently delete this session, transcript, and report?")) return;
     setDeleting(true);
     try {
       await deleteSession(creds);
       onStartNew();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete session.");
+      setError(err instanceof Error ? err.message : "Something went wrong");
       setDeleting(false);
+      setConfirmDelete(false);
     }
   };
 
@@ -82,7 +83,7 @@ export function Report({ creds, onStartNew }: ReportProps) {
         <button
           type="button"
           onClick={onStartNew}
-          className="mt-6 rounded-xl bg-sky-300 text-slate-950 px-5 py-2.5 text-sm font-medium text-white hover:bg-sky-200"
+          className="mt-6 rounded-xl bg-sky-300 text-slate-950 px-5 py-2.5 text-sm font-medium  hover:bg-sky-200"
         >
           Start new interview
         </button>
@@ -127,9 +128,9 @@ export function Report({ creds, onStartNew }: ReportProps) {
           </button>
           <button
             type="button"
-            onClick={handleDelete}
+            onClick={() => setConfirmDelete(true)}
             disabled={deleting}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-slate-950/70 px-3 py-2 text-xs font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-300 transition-colors hover:bg-rose-500/20 disabled:opacity-50"
           >
             <Trash2 className="h-3.5 w-3.5" />
             Delete data
@@ -137,7 +138,7 @@ export function Report({ creds, onStartNew }: ReportProps) {
           <button
             type="button"
             onClick={onStartNew}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-sky-300 text-slate-950 px-3.5 py-2 text-xs font-medium text-white hover:bg-sky-200"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-sky-300 text-slate-950 px-3.5 py-2 text-xs font-medium  hover:bg-sky-200"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             New interview
@@ -446,6 +447,57 @@ export function Report({ creds, onStartNew }: ReportProps) {
           </div>
         )}
       </div>
+
+      {confirmDelete && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm no-print"
+          onClick={() => {
+            if (!deleting) setConfirmDelete(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-modal-title"
+            className="w-full max-w-md rounded-2xl border border-white/15 bg-[#0d121b] p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-400/30 bg-rose-500/10 text-rose-300">
+                <Trash2 className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 id="delete-modal-title" className="text-base font-semibold text-white">
+                  Delete interview data?
+                </h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
+                  This will permanently delete this interview session, transcript, and feedback report. This action cannot be undone.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setConfirmDelete(false)}
+                className="rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium text-slate-200 transition-colors hover:bg-white/10 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={handleDelete}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-rose-500 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-400 disabled:opacity-50"
+              >
+                {deleting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                {deleting ? "Deleting..." : "Delete permanently"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
