@@ -27,6 +27,7 @@ services:
       # Override host to the Compose service name inside Docker
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-interviewer}:${POSTGRES_PASSWORD:-interviewer}@db:5432/${POSTGRES_DB:-interviewer}
       LANGGRAPH_DATABASE_URL: postgresql://${POSTGRES_USER:-interviewer}:${POSTGRES_PASSWORD:-interviewer}@db:5432/${POSTGRES_DB:-interviewer}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     ports:
       - "8000:8000"
     depends_on:
@@ -44,9 +45,12 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       target: dev
+      args:
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     restart: unless-stopped
     environment:
       VITE_API_PROXY_TARGET: http://backend:8000
+      VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     ports:
       - "5173:5173"
     depends_on:
