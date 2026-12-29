@@ -93,7 +93,9 @@ async def create_session(
     cleaned_jd = ""
     if jd_id:
         saved_jd = await db.get(SavedJD, jd_id)
-        if not saved_jd or (current_user and saved_jd.user_id != current_user.id):
+        if not saved_jd or (
+            current_user and saved_jd.user_id is not None and saved_jd.user_id != current_user.id
+        ):
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Saved job description not found.")
         if not current_user and saved_jd.user_id is not None:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Sign in to use saved job descriptions.")

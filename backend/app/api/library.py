@@ -120,8 +120,8 @@ async def list_saved_jds(
 ):
     res = await db.execute(
         select(SavedJD)
-        .where(SavedJD.user_id == current_user.id)
-        .order_by(SavedJD.created_at.desc())
+        .where((SavedJD.user_id == current_user.id) | (SavedJD.user_id.is_(None)))
+        .order_by(SavedJD.user_id.is_(None).desc(), SavedJD.created_at.desc())
     )
     return {"items": [_serialize_jd(j) for j in res.scalars().all()]}
 

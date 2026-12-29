@@ -15,7 +15,82 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from ..config import get_settings
-from .models import Base
+from .models import Base, SavedJD, utcnow
+
+PRESET_JDS = [
+    {
+        "id": "preset-python-dev",
+        "title": "Python Developer",
+        "company": "Preset Role",
+        "content_text": (
+            "Role: Python Developer\n\n"
+            "Responsibilities:\n"
+            "- Design, build, and maintain scalable backend services and REST APIs using Python (FastAPI, Django, or Flask).\n"
+            "- Write clean, testable, well-documented code with strong attention to performance and reliability.\n"
+            "- Work with relational databases (PostgreSQL), SQLAlchemy/ORMs, migrations, and query optimization.\n"
+            "- Integrate third-party APIs, background task queues, and asynchronous workflows (asyncio).\n"
+            "- Collaborate on code reviews, debugging, automated testing (pytest), and CI/CD deployments.\n\n"
+            "Required Skills:\n"
+            "- Strong proficiency in Python 3, data structures, OOP, and async programming.\n"
+            "- Experience with FastAPI/Django, RESTful API design, authentication, and PostgreSQL.\n"
+            "- Familiarity with Docker, Git, unit/integration testing, and production troubleshooting."
+        ),
+    },
+    {
+        "id": "preset-mern-dev",
+        "title": "MERN Stack Developer",
+        "company": "Preset Role",
+        "content_text": (
+            "Role: MERN Stack Developer\n\n"
+            "Responsibilities:\n"
+            "- Develop full-stack web applications using MongoDB, Express.js, React, and Node.js.\n"
+            "- Build responsive, reusable React components with modern hooks, TypeScript/JavaScript, and state management.\n"
+            "- Design and secure RESTful APIs in Node.js/Express with proper validation, error handling, and auth (JWT/OAuth).\n"
+            "- Model schemas, indexes, and aggregation pipelines in MongoDB for fast read/write performance.\n"
+            "- Optimize frontend rendering, API latency, and end-to-end deployment pipelines.\n\n"
+            "Required Skills:\n"
+            "- Proficiency in JavaScript/TypeScript, React, Node.js, Express.js, and MongoDB.\n"
+            "- Understanding of asynchronous programming, REST APIs, CORS, authentication, and browser fundamentals.\n"
+            "- Experience with Git, testing tools, and responsive CSS (Tailwind/CSS Modules)."
+        ),
+    },
+    {
+        "id": "preset-java-dev",
+        "title": "Java Developer",
+        "company": "Preset Role",
+        "content_text": (
+            "Role: Java Developer\n\n"
+            "Responsibilities:\n"
+            "- Build and maintain enterprise-grade microservices and backend APIs using Java and Spring Boot.\n"
+            "- Implement clean object-oriented architectures, design patterns, and RESTful integrations.\n"
+            "- Work with relational databases (PostgreSQL/MySQL), JPA/Hibernate, transactions, and query tuning.\n"
+            "- Ensure code quality through JUnit/Mockito testing, logging, exception handling, and performance profiling.\n"
+            "- Participate in system design, concurrency troubleshooting, and containerized deployments.\n\n"
+            "Required Skills:\n"
+            "- Strong core Java (collections, streams, generics, multithreading, JVM memory basics).\n"
+            "- Hands-on experience with Spring Boot, Spring Data JPA, REST APIs, and SQL.\n"
+            "- Familiarity with Maven/Gradle, Git, Docker, and microservices concepts."
+        ),
+    },
+    {
+        "id": "preset-aiml-dev",
+        "title": "AI / ML Developer",
+        "company": "Preset Role",
+        "content_text": (
+            "Role: AI / ML Developer\n\n"
+            "Responsibilities:\n"
+            "- Design, train, evaluate, and deploy machine learning and generative AI / LLM-based applications.\n"
+            "- Build data preprocessing, feature engineering, embedding, and RAG (Retrieval-Augmented Generation) pipelines.\n"
+            "- Integrate LLM APIs, prompt engineering, tool calling, structured outputs, and evaluation harnesses.\n"
+            "- Monitor model accuracy, latency, hallucinations, and cost in production environments.\n"
+            "- Collaborate with backend engineers to expose ML workflows as scalable APIs.\n\n"
+            "Required Skills:\n"
+            "- Strong Python skills with NumPy, pandas, scikit-learn, and PyTorch or TensorFlow.\n"
+            "- Practical knowledge of ML fundamentals, overfitting/regularization, evaluation metrics, and cross-validation.\n"
+            "- Experience with LLMs, vector databases, LangChain/LangGraph, or NLP pipelines."
+        ),
+    },
+]
 
 logger = logging.getLogger(__name__)
 
@@ -66,6 +141,25 @@ async def init_db() -> None:
                     "tab_switches JSON NOT NULL DEFAULT '[]'::json"
                 )
             )
+
+    # Seed global predefined role JDs (user_id=None) idempotently
+    factory = get_session_factory()
+    async with factory() as session:
+        for preset in PRESET_JDS:
+            existing = await session.get(SavedJD, preset["id"])
+            if not existing:
+                session.add(
+                    SavedJD(
+                        id=preset["id"],
+                        user_id=None,
+                        title=preset["title"],
+                        company=preset["company"],
+                        content_text=preset["content_text"],
+                        char_count=len(preset["content_text"]),
+                        created_at=utcnow(),
+                    )
+                )
+        await session.commit()
 
 
 async def check_db_health() -> bool:
