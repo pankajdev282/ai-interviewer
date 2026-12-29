@@ -48,6 +48,7 @@ function pathToStep(pathname: string): Step {
 export default function App() {
   const [step, setStepState] = useState<Step>(() => pathToStep(window.location.pathname));
   const [user, setUser] = useState<UserProfile | null>(null);
+  const [authReady, setAuthReady] = useState<boolean>(() => !loadAuthToken());
   const [avatarError, setAvatarError] = useState(false);
   const [creds, setCreds] = useState<SessionCredentials | null>(null);
   const [status, setStatus] = useState<SessionStatusResponse | null>(null);
@@ -68,16 +69,23 @@ export default function App() {
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
-  // Guard against navigating to auth when logged in, or to session screens without creds
+  // Guard private routes and auth route
   useEffect(() => {
+    if (!authReady) return;
+    const isPrivate =
+      step === "setup" || step === "device-check" || step === "interview" || step === "report";
+    if (isPrivate && !user) {
+      setStep("auth", true);
+      return;
+    }
     if (step === "auth" && user) {
       setStep("setup", true);
       return;
     }
     if ((step === "device-check" || step === "interview" || step === "report") && !creds) {
-      setStep(user ? "setup" : "landing", true);
+      setStep("setup", true);
     }
-  }, [step, creds, user]);
+  }, [authReady, step, creds, user]);
 
   useEffect(() => {
     setAvatarError(false);
@@ -94,17 +102,16 @@ export default function App() {
   // Restore logged-in user across refreshes
   useEffect(() => {
     if (!loadAuthToken()) {
-      const p = pathToStep(window.location.pathname);
-      if (p === "setup" || p === "device-check" || p === "interview") {
-        setStep("auth", true);
-      }
+      setAuthReady(true);
       return;
     }
     getCurrentUser()
       .then((profile) => setUser(profile))
       .catch(() => {
         logoutUser();
-        setStep("landing", true);
+      })
+      .finally(() => {
+        setAuthReady(true);
       });
   }, []);
 
