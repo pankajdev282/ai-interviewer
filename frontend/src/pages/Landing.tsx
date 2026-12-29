@@ -159,7 +159,7 @@ export function Landing({ isAuthenticated, onGetStarted }: LandingProps) {
                   onClick={onGetStarted}
                   className="inline-flex items-center gap-2 rounded-xl bg-sky-300 px-6 py-3 text-sm font-semibold text-slate-950 shadow-[0_0_28px_rgba(125,211,252,0.28)] transition hover:bg-sky-200"
                 >
-                  {isAuthenticated ? "Enter practice room" : "Sign in to start"}
+                  {isAuthenticated ? "Enter practice room" : "Try for free"}
                   <ArrowRight className="h-4 w-4" strokeWidth={2} />
                 </button>
                 <a
@@ -350,7 +350,7 @@ export function Landing({ isAuthenticated, onGetStarted }: LandingProps) {
                 onClick={onGetStarted}
                 className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-sky-300 px-6 py-3.5 text-sm font-semibold text-slate-950 shadow-[0_0_28px_rgba(125,211,252,0.28)] transition hover:bg-sky-200"
               >
-                {isAuthenticated ? "Open practice room" : "Sign in to continue"}
+                {isAuthenticated ? "Open practice room" : "Try for free"}
                 <ArrowRight className="h-4 w-4" strokeWidth={2} />
               </button>
             </div>
