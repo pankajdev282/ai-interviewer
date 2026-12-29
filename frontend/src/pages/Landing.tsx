@@ -91,7 +91,6 @@ const BENEFITS = [
 
 export function Landing({ isAuthenticated, onGetStarted }: LandingProps) {
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const howItWorks = useReveal<HTMLElement>();
   const benefits = useReveal<HTMLElement>();
   const cta = useReveal<HTMLElement>();
@@ -108,15 +107,6 @@ export function Landing({ isAuthenticated, onGetStarted }: LandingProps) {
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-
-  const handleCardMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width - 0.5;
-    const py = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ x: -py * 12, y: px * 14 });
-  };
-
-  const resetTilt = () => setTilt({ x: 0, y: 0 });
 
   return (
     <div className="relative min-h-screen w-full overflow-x-clip bg-[#070a0f] text-slate-100">
@@ -135,106 +125,38 @@ export function Landing({ isAuthenticated, onGetStarted }: LandingProps) {
       <div className="relative z-10">
         {/* Hero Section */}
         <section className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-6xl items-center px-4 py-16 sm:px-6 lg:py-20">
-          <div className="grid w-full items-center gap-12 lg:grid-cols-12 lg:gap-10">
-            <div className="lg:col-span-6">
-              <div className="animate-rise-in inline-flex items-center gap-2 rounded-full border border-sky-300/30 bg-sky-300/10 px-3.5 py-1 text-xs font-medium text-sky-200 backdrop-blur-md">
-                <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} />
-                <span>Interactive mock interviews · Voice &amp; text</span>
-              </div>
-
-              <h1 className="animate-rise-in-delay-1 mt-6 font-serif text-[44px] font-medium leading-[1.06] tracking-tight text-white sm:text-[60px]">
-                Practice the interview{" "}
-                <span className="bg-gradient-to-r from-white via-sky-200 to-cyan-200 bg-clip-text text-transparent">
-                  before it counts
-                </span>
-              </h1>
-
-              <p className="animate-rise-in-delay-2 mt-6 max-w-xl text-[16px] leading-relaxed text-slate-300 sm:text-[17px]">
-                Upload your resume, paste the job description you are targeting, and step into a live technical interview. Save your documents under your account and review clear, scored feedback after every session.
-              </p>
-
-              <div className="animate-rise-in-delay-2 mt-9 flex flex-wrap items-center gap-4">
-                <button
-                  type="button"
-                  onClick={onGetStarted}
-                  className="inline-flex items-center gap-2 rounded-xl bg-sky-300 px-6 py-3 text-sm font-semibold text-slate-950 shadow-[0_0_28px_rgba(125,211,252,0.28)] transition hover:bg-sky-200"
-                >
-                  {isAuthenticated ? "Enter practice room" : "Try for free"}
-                  <ArrowRight className="h-4 w-4" strokeWidth={2} />
-                </button>
-                <a
-                  href="#how-it-works"
-                  className="rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-medium text-slate-200 backdrop-blur-md transition hover:border-sky-300/40 hover:bg-white/10 hover:text-white"
-                >
-                  Explore how it works
-                </a>
-              </div>
+          <div className="w-full max-w-2xl">
+            <div className="animate-rise-in inline-flex items-center gap-2 rounded-full border border-sky-300/30 bg-sky-300/10 px-3.5 py-1 text-xs font-medium text-sky-200 backdrop-blur-md">
+              <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <span>Interactive mock interviews · Voice &amp; text</span>
             </div>
 
-            {/* 3D Tilt Dark Glass Preview Card */}
-            <div className="animate-rise-in-delay-2 lg:col-span-6">
-              <div
-                onMouseMove={handleCardMove}
-                onMouseLeave={resetTilt}
-                style={{
-                  transform: `perspective(1200px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
-                  transition: "transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)",
-                }}
-                className="rounded-2xl border border-white/15 bg-slate-950/65 p-6 shadow-[0_24px_80px_rgba(0,0,0,0.6)] backdrop-blur-xl"
+            <h1 className="animate-rise-in-delay-1 mt-6 font-serif text-[44px] font-medium leading-[1.06] tracking-tight text-white sm:text-[60px]">
+              Practice the interview{" "}
+              <span className="bg-gradient-to-r from-white via-sky-200 to-cyan-200 bg-clip-text text-transparent">
+                before it counts
+              </span>
+            </h1>
+
+            <p className="animate-rise-in-delay-2 mt-6 max-w-xl text-[16px] leading-relaxed text-slate-300 sm:text-[17px]">
+              Upload your resume, paste the job description you are targeting, and step into a live technical interview. Save your documents under your account and review clear, scored feedback after every session.
+            </p>
+
+            <div className="animate-rise-in-delay-2 mt-9 flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={onGetStarted}
+                className="inline-flex items-center gap-2 rounded-xl bg-sky-300 px-6 py-3 text-sm font-semibold text-slate-950 shadow-[0_0_28px_rgba(125,211,252,0.28)] transition hover:bg-sky-200"
               >
-                <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                  <div>
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-sky-300">
-                      Live simulation
-                    </p>
-                    <p className="mt-1 text-base font-medium text-white">
-                      Senior Backend Engineer
-                    </p>
-                  </div>
-                  <span className="rounded-lg border border-sky-300/30 bg-sky-300/10 px-3 py-1 font-mono text-xs text-sky-200 tabular-nums">
-                    04:12 / 07:00
-                  </span>
-                </div>
-
-                <div className="mt-5 rounded-xl border border-white/10 bg-black/40 p-4">
-                  <div className="flex items-center justify-between">
-                    <p className="text-[11px] font-medium text-slate-400">
-                      Interviewer
-                    </p>
-                    <div className="flex items-end gap-1">
-                      <span className="h-2.5 w-0.5 rounded-full bg-sky-300/70" />
-                      <span className="h-4 w-0.5 rounded-full bg-sky-200" />
-                      <span className="h-3 w-0.5 rounded-full bg-cyan-200/90" />
-                      <span className="h-5 w-0.5 rounded-full bg-sky-100" />
-                      <span className="h-2 w-0.5 rounded-full bg-sky-300/70" />
-                    </div>
-                  </div>
-                  <p className="mt-2.5 text-sm leading-relaxed text-slate-100">
-                    Your resume mentions migrating an order pipeline to async workers. How did you handle retries and idempotency when downstream APIs timed out?
-                  </p>
-                </div>
-
-                <div className="mt-4 grid grid-cols-3 gap-3">
-                  <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
-                    <p className="text-[11px] text-slate-400">Resume</p>
-                    <p className="mt-1 font-mono text-sm font-medium text-white">
-                      Matched
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
-                    <p className="text-[11px] text-slate-400">Mode</p>
-                    <p className="mt-1 font-mono text-sm font-medium text-white">
-                      Voice / Text
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-sky-300/25 bg-sky-300/10 p-3">
-                    <p className="text-[11px] text-sky-200">Report</p>
-                    <p className="mt-1 font-mono text-sm font-medium text-sky-100">
-                      Scored
-                    </p>
-                  </div>
-                </div>
-              </div>
+                {isAuthenticated ? "Enter practice room" : "Try for free"}
+                <ArrowRight className="h-4 w-4" strokeWidth={2} />
+              </button>
+              <a
+                href="#how-it-works"
+                className="rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-medium text-slate-200 backdrop-blur-md transition hover:border-sky-300/40 hover:bg-white/10 hover:text-white"
+              >
+                Explore how it works
+              </a>
             </div>
           </div>
         </section>

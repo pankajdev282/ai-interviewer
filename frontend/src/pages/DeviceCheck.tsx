@@ -113,10 +113,10 @@ export function DeviceCheck({ status, onStart, onBack }: DeviceCheckProps) {
         </div>
 
         <div className="space-y-4 border-t border-white/10 pt-6">
-          <div className="flex items-center justify-between rounded-xl border border-white/12 bg-white/[0.04] p-4">
+          <div className="flex flex-col gap-3 rounded-xl border border-white/12 bg-white/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               <div
-                className={`flex h-10 w-10 items-center justify-center rounded-full ${
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
                   stream ? "bg-emerald-100 text-emerald-700" : "bg-slate-200 text-slate-300"
                 }`}
               >
@@ -130,21 +130,23 @@ export function DeviceCheck({ status, onStart, onBack }: DeviceCheckProps) {
               </div>
             </div>
             {stream ? (
-              <MicMeter stream={stream} />
+              <div className="self-center sm:self-auto">
+                <MicMeter stream={stream} />
+              </div>
             ) : (
               <button
                 type="button"
                 onClick={requestMic}
-                className="rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-slate-800"
+                className="shrink-0 self-start rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-slate-800 sm:self-auto"
               >
                 Enable Mic
               </button>
             )}
           </div>
 
-          <div className="flex items-center justify-between rounded-xl border border-white/12 bg-white/[0.04] p-4">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-white/12 bg-white/[0.04] p-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-sky-200">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sky-200">
                 <Volume2 className="h-5 w-5" />
               </div>
               <div>
@@ -157,7 +159,7 @@ export function DeviceCheck({ status, onStart, onBack }: DeviceCheckProps) {
             <button
               type="button"
               onClick={playTestTone}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-slate-950/70 px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-white/10"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/12 bg-slate-950/70 px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-white/10"
             >
               <Play className="h-3.5 w-3.5" />
               Test Sound

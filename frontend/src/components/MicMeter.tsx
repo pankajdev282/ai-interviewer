@@ -44,7 +44,10 @@ export function MicMeter({ stream, active = true }: MicMeterProps) {
 
   const bars = 18;
   return (
-    <div className="flex items-center gap-1.5" aria-label={`Microphone level ${level}%`}>
+    <div
+      className="flex max-w-full items-center gap-1 sm:gap-1.5"
+      aria-label={`Microphone level ${level}%`}
+    >
       {Array.from({ length: bars }).map((_, idx) => {
         const threshold = ((idx + 1) / bars) * 100;
         const lit = level >= threshold - 5;
@@ -53,7 +56,7 @@ export function MicMeter({ stream, active = true }: MicMeterProps) {
         return (
           <span
             key={idx}
-            className={`h-6 w-2 rounded-full transition-all duration-75 ${
+            className={`w-1.5 rounded-full transition-all duration-75 sm:w-2 ${
               lit ? color : "bg-slate-200"
             }`}
             style={{
