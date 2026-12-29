@@ -12,7 +12,39 @@ import type {
 } from "../types";
 
 const STORAGE_KEY = "ai_interviewer_session";
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8000").replace(/\/+$/, "");
+const AUTH_TOKEN_KEY = "ai_interviewer_auth_token";
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  full_name: string;
+  auth_provider: "local" | "google";
+  avatar_url?: string | null;
+  created_at: string;
+}
+
+export interface AuthResponse {
+  token: string;
+  expires_at: number;
+  user: UserProfile;
+}
+
+export function saveAuthToken(token: string): void {
+  localStorage.setItem(AUTH_TOKEN_KEY, token);
+}
+
+export function loadAuthToken(): string | null {
+  try {
+    return localStorage.getItem(AUTH_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function clearAuthToken(): void {
+  localStorage.removeItem(AUTH_TOKEN_KEY);
+}
 
 export function apiUrl(path: string): string {
   if (!path.startsWith("/") || !API_BASE_URL) return path;
@@ -42,11 +74,59 @@ async function parseError(res: Response): Promise<string> {
 }
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(apiUrl(url), init);
+  const token = loadAuthToken();
+  const headers = new Headers(init?.headers || {});
+  if (token && !headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+  const res = await fetch(apiUrl(url), { ...init, headers });
   if (!res.ok) {
     throw new ApiError(await parseError(res), res.status);
   }
   return (await res.json()) as T;
+}
+
+export async function registerUser(
+  fullName: string,
+  email: string,
+  password: string
+): Promise<AuthResponse> {
+  const data = await request<AuthResponse>("/api/auth/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ full_name: fullName, email, password }),
+  });
+  saveAuthToken(data.token);
+  return data;
+}
+
+export async function loginUser(email: string, password: string): Promise<AuthResponse> {
+  const data = await request<AuthResponse>("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  saveAuthToken(data.token);
+  return data;
+}
+
+export async function loginWithGoogle(credential: string): Promise<AuthResponse> {
+  const data = await request<AuthResponse>("/api/auth/google", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ credential }),
+  });
+  saveAuthToken(data.token);
+  return data;
+}
+
+export async function getCurrentUser(): Promise<UserProfile> {
+  const data = await request<{ user: UserProfile }>("/api/auth/me");
+  return data.user;
+}
+
+export function logoutUser(): void {
+  clearAuthToken();
 }
 
 export function saveCredentials(creds: SessionCredentials): void {

@@ -30,7 +30,7 @@ dependencies = [
 
 [project.optional-dependencies]
 voice = [
-    "pipecat-ai[webrtc,deepgram,silero]>=0.0.55",
+    "pipecat-ai[webrtc,deepgram,sarvam,silero]>=0.0.55",
 ]
 dev = [
     "pytest>=8.3.0",

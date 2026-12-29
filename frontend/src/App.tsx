@@ -1,19 +1,108 @@
 import { useEffect, useState } from "react";
-import { Bot } from "lucide-react";
-import { clearCredentials, getSessionStatus, loadCredentials } from "./lib/api";
+import { LogIn, LogOut } from "lucide-react";
+import {
+  clearCredentials,
+  getCurrentUser,
+  getSessionStatus,
+  loadAuthToken,
+  loadCredentials,
+  logoutUser,
+  type UserProfile,
+} from "./lib/api";
+import { Auth } from "./pages/Auth";
 import { DeviceCheck } from "./pages/DeviceCheck";
 import { Interview } from "./pages/Interview";
+import { Landing } from "./pages/Landing";
 import { Report } from "./pages/Report";
 import { Setup } from "./pages/Setup";
 import type { InterviewMode, SessionCredentials, SessionStatusResponse } from "./types";
 
-type Step = "setup" | "device-check" | "interview" | "report";
+type Step = "landing" | "setup" | "auth" | "device-check" | "interview" | "report";
+
+function stepToPath(step: Step): string {
+  switch (step) {
+    case "setup":
+      return "/setup";
+    case "auth":
+      return "/login";
+    case "device-check":
+      return "/device-check";
+    case "interview":
+      return "/interview";
+    case "report":
+      return "/report";
+    default:
+      return "/";
+  }
+}
+
+function pathToStep(pathname: string): Step {
+  if (pathname.startsWith("/setup")) return "setup";
+  if (pathname.startsWith("/login")) return "auth";
+  if (pathname.startsWith("/device-check")) return "device-check";
+  if (pathname.startsWith("/interview")) return "interview";
+  if (pathname.startsWith("/report")) return "report";
+  return "landing";
+}
 
 export default function App() {
-  const [step, setStep] = useState<Step>("setup");
+  const [step, setStepState] = useState<Step>(() => pathToStep(window.location.pathname));
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [avatarError, setAvatarError] = useState(false);
   const [creds, setCreds] = useState<SessionCredentials | null>(null);
   const [status, setStatus] = useState<SessionStatusResponse | null>(null);
   const [mode, setMode] = useState<InterviewMode>("text");
+
+  const setStep = (next: Step, replace = false) => {
+    setStepState(next);
+    const target = stepToPath(next);
+    if (window.location.pathname !== target) {
+      if (replace) window.history.replaceState({}, "", target);
+      else window.history.pushState({}, "", target);
+    }
+  };
+
+  useEffect(() => {
+    const onPopState = () => setStepState(pathToStep(window.location.pathname));
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  // Guard against navigating back to a screen whose session credentials were cleared
+  useEffect(() => {
+    if ((step === "device-check" || step === "interview" || step === "report") && !creds) {
+      setStep(user ? "setup" : "landing", true);
+    }
+  }, [step, creds, user]);
+
+  useEffect(() => {
+    setAvatarError(false);
+  }, [user?.avatar_url]);
+
+  const getInitials = (name: string) =>
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join("") || "?";
+
+  // Restore logged-in user across refreshes
+  useEffect(() => {
+    if (!loadAuthToken()) {
+      const p = pathToStep(window.location.pathname);
+      if (p === "setup" || p === "device-check" || p === "interview") {
+        setStep("auth", true);
+      }
+      return;
+    }
+    getCurrentUser()
+      .then((profile) => setUser(profile))
+      .catch(() => {
+        logoutUser();
+        setStep("landing", true);
+      });
+  }, []);
 
   // Restore active session across refreshes (Scenario 19)
   useEffect(() => {
@@ -33,7 +122,15 @@ export default function App() {
     clearCredentials();
     setCreds(null);
     setStatus(null);
-    setStep("setup");
+    setStep(user ? "setup" : "landing", true);
+  };
+
+  const handleGetStarted = () => {
+    if (user) {
+      setStep("setup");
+    } else {
+      setStep("auth");
+    }
   };
 
   const handleResumeExisting = () => {
@@ -51,33 +148,100 @@ export default function App() {
   const isFullscreenInterview = step === "interview";
 
   return (
-    <div className={isFullscreenInterview ? "h-screen w-screen overflow-hidden bg-slate-50 text-slate-900" : "min-h-screen bg-slate-50 text-slate-900"}>
+    <div
+      className={
+        isFullscreenInterview
+          ? "h-screen w-screen overflow-hidden bg-[#070a0f] text-slate-100"
+          : "flex min-h-screen flex-col bg-[#070a0f] text-slate-100"
+      }
+    >
       {!isFullscreenInterview && (
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-sm no-print">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#070a0f]/80 backdrop-blur-md no-print">
+        <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:px-6">
           <button
             type="button"
             onClick={handleReset}
-            className="flex items-center gap-2.5 text-left"
+            className="flex items-center gap-3.5 text-left transition-opacity hover:opacity-85"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">
-              <Bot className="h-5 w-5" />
-            </div>
+            <img
+              src="/logo.png"
+              alt="interviewzz logo"
+              className="h-11 w-11 object-contain"
+            />
             <div>
-              <p className="text-sm font-bold leading-none text-slate-900">AI Interviewer</p>
-              <p className="mt-0.5 text-[11px] text-slate-400">Practice technical interviews</p>
+              <p className="text-xl font-semibold leading-none tracking-tight text-white">
+                interviewzz
+              </p>
             </div>
           </button>
 
-          <div className="flex items-center gap-2 text-xs text-slate-500">
-            <span className="hidden sm:inline">English · Practice Mode</span>
+          <div className="flex items-center gap-3 text-xs text-slate-400">
+            <span className="hidden sm:inline">English · Practice room</span>
+            {user ? (
+              <div className="flex items-center gap-2">
+                {user.avatar_url && !avatarError ? (
+                  <img
+                    src={user.avatar_url}
+                    alt={user.full_name}
+                    referrerPolicy="no-referrer"
+                    onError={() => setAvatarError(true)}
+                    className="h-7 w-7 rounded-full border border-white/20 object-cover"
+                  />
+                ) : (
+                  <div className="flex h-7 w-7 items-center justify-center rounded-full border border-sky-300/30 bg-sky-300/15 text-[11px] font-medium text-sky-100">
+                    {getInitials(user.full_name)}
+                  </div>
+                )}
+                <span className="hidden max-w-[140px] truncate font-medium text-slate-100 sm:inline">
+                  {user.full_name}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    logoutUser();
+                    setUser(null);
+                    setStep("landing");
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-white/30 hover:text-white"
+                >
+                  <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  Sign out
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setStep("auth")}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-sky-300 px-3.5 py-1.5 text-xs font-semibold text-slate-950 transition-colors hover:bg-sky-200"
+              >
+                <LogIn className="h-3.5 w-3.5" strokeWidth={1.5} />
+                Sign in
+              </button>
+            )}
           </div>
         </div>
       </header>
       )}
 
-      <main className={isFullscreenInterview ? "h-full w-full" : undefined}>
-        {step === "setup" && (
+      <main className={isFullscreenInterview ? "h-full w-full" : "flex-1"}>
+        {step === "landing" && (
+          <Landing
+            isAuthenticated={Boolean(user)}
+            onGetStarted={handleGetStarted}
+          />
+        )}
+
+        {step === "auth" && (
+          <Auth
+            onBack={() => setStep("landing")}
+            onSuccess={(profile) => {
+              setUser(profile);
+              setStep("setup");
+            }}
+          />
+        )}
+
+        {step === "setup" && user && (
           <Setup
             existingSession={status}
             onResumeExisting={handleResumeExisting}
@@ -121,6 +285,53 @@ export default function App() {
 
         {step === "report" && creds && <Report creds={creds} onStartNew={handleReset} />}
       </main>
+
+      {!isFullscreenInterview && (
+        <footer className="relative z-10 border-t border-white/10 bg-[#070a0f]/80 text-slate-400 backdrop-blur-md no-print">
+          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-xs sm:flex-row sm:px-6">
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/logo.png"
+                alt="interviewzz logo"
+                className="h-6 w-6 object-contain"
+              />
+              <span className="font-medium text-slate-200">
+                interviewzz
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-5">
+              <button
+                type="button"
+                onClick={handleReset}
+                className="transition-colors hover:text-white"
+              >
+                Home
+              </button>
+              <a
+                href="#how-it-works"
+                onClick={() => {
+                  if (step !== "landing") setStep("landing");
+                }}
+                className="transition-colors hover:text-white"
+              >
+                How it works
+              </a>
+              <button
+                type="button"
+                onClick={handleGetStarted}
+                className="transition-colors hover:text-white"
+              >
+                {user ? "Practice room" : "Sign in"}
+              </button>
+            </div>
+
+            <p className="font-mono text-[11px] tabular-nums">
+              © {new Date().getFullYear()} interviewzz
+            </p>
+          </div>
+        </footer>
+      )}
     </div>
   );
 }

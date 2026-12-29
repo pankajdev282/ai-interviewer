@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from .api.auth import router as auth_router
 from .api.library import router as library_router
 from .api.reports import router as reports_router
 from .api.rtc import close_webrtc_handler, router as rtc_router
@@ -61,9 +62,10 @@ app.add_middleware(
     allow_origins=settings.allowed_origins,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type", "X-Session-Token"],
+    allow_headers=["Content-Type", "X-Session-Token", "Authorization"],
 )
 
+app.include_router(auth_router)
 app.include_router(library_router)
 app.include_router(sessions_router)
 app.include_router(reports_router)

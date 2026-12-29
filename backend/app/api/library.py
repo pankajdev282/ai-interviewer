@@ -12,9 +12,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..config import get_settings
-from ..db.models import SavedJD, SavedResume, utcnow
+from ..db.models import SavedJD, SavedResume, User, utcnow
 from ..db.session import get_db
 from ..documents.parser import extract_resume_text, validate_jd_text
+from .deps import require_current_user
 
 router = APIRouter(prefix="/api/library", tags=["library"])
 
@@ -51,8 +52,15 @@ def _serialize_jd(item: SavedJD) -> dict:
 
 
 @router.get("/resumes")
-async def list_saved_resumes(db: AsyncSession = Depends(get_db)):
-    res = await db.execute(select(SavedResume).order_by(SavedResume.created_at.desc()))
+async def list_saved_resumes(
+    current_user: User = Depends(require_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    res = await db.execute(
+        select(SavedResume)
+        .where(SavedResume.user_id == current_user.id)
+        .order_by(SavedResume.created_at.desc())
+    )
     return {"items": [_serialize_resume(r) for r in res.scalars().all()]}
 
 
@@ -60,6 +68,7 @@ async def list_saved_resumes(db: AsyncSession = Depends(get_db)):
 async def save_resume(
     resume: UploadFile = File(...),
     label: Optional[str] = Form(default=None),
+    current_user: User = Depends(require_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     settings = get_settings()
@@ -78,6 +87,7 @@ async def save_resume(
     clean_label = (label or "").strip() or filename.rsplit(".", 1)[0][:160]
     item = SavedResume(
         id=str(uuid.uuid4()),
+        user_id=current_user.id,
         label=clean_label[:160],
         filename=filename[:255],
         content_text=resume_text,
@@ -90,9 +100,13 @@ async def save_resume(
 
 
 @router.delete("/resumes/{resume_id}")
-async def delete_saved_resume(resume_id: str, db: AsyncSession = Depends(get_db)):
+async def delete_saved_resume(
+    resume_id: str,
+    current_user: User = Depends(require_current_user),
+    db: AsyncSession = Depends(get_db),
+):
     item = await db.get(SavedResume, resume_id)
-    if not item:
+    if not item or item.user_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Saved resume not found.")
     await db.delete(item)
     await db.commit()
@@ -100,13 +114,24 @@ async def delete_saved_resume(resume_id: str, db: AsyncSession = Depends(get_db)
 
 
 @router.get("/jds")
-async def list_saved_jds(db: AsyncSession = Depends(get_db)):
-    res = await db.execute(select(SavedJD).order_by(SavedJD.created_at.desc()))
+async def list_saved_jds(
+    current_user: User = Depends(require_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    res = await db.execute(
+        select(SavedJD)
+        .where(SavedJD.user_id == current_user.id)
+        .order_by(SavedJD.created_at.desc())
+    )
     return {"items": [_serialize_jd(j) for j in res.scalars().all()]}
 
 
 @router.post("/jds", status_code=status.HTTP_201_CREATED)
-async def save_jd(body: SaveJDRequest, db: AsyncSession = Depends(get_db)):
+async def save_jd(
+    body: SaveJDRequest,
+    current_user: User = Depends(require_current_user),
+    db: AsyncSession = Depends(get_db),
+):
     try:
         cleaned_jd = validate_jd_text(body.text)
     except ValueError as exc:
@@ -114,6 +139,7 @@ async def save_jd(body: SaveJDRequest, db: AsyncSession = Depends(get_db)):
 
     item = SavedJD(
         id=str(uuid.uuid4()),
+        user_id=current_user.id,
         title=body.title.strip()[:160],
         company=(body.company or "").strip()[:120] or None,
         content_text=cleaned_jd,
@@ -126,9 +152,13 @@ async def save_jd(body: SaveJDRequest, db: AsyncSession = Depends(get_db)):
 
 
 @router.delete("/jds/{jd_id}")
-async def delete_saved_jd(jd_id: str, db: AsyncSession = Depends(get_db)):
+async def delete_saved_jd(
+    jd_id: str,
+    current_user: User = Depends(require_current_user),
+    db: AsyncSession = Depends(get_db),
+):
     item = await db.get(SavedJD, jd_id)
-    if not item:
+    if not item or item.user_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Saved job description not found.")
     await db.delete(item)
     await db.commit()

@@ -370,13 +370,13 @@ export function Interview({ creds, initialMode, jobTitle, onComplete }: Intervie
   const isAnswering = mode === "voice" && botState === "answering";
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-slate-50 p-3 sm:p-4">
+    <div className="flex h-screen w-screen flex-col overflow-hidden bg-white/[0.04] p-3 sm:p-4">
       <audio ref={audioRef} autoPlay className="hidden" />
 
       {/* Top bar: role, phase progress, tab-switch badge, status, timer, fullscreen */}
-      <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 shadow-xs">
+      <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/12 bg-slate-950/70 px-4 py-2.5 shadow-xs">
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-slate-900">{jobTitle}</p>
+          <p className="truncate text-sm font-semibold text-white">{jobTitle}</p>
           <div className="mt-1 hidden items-center gap-1.5 md:flex">
             {PHASE_SEQUENCE.map((p, idx) => {
               const done = idx < currentPhaseIdx;
@@ -386,10 +386,10 @@ export function Interview({ creds, initialMode, jobTitle, onComplete }: Intervie
                   <span
                     className={`rounded-full px-2 py-0.5 text-[11px] font-medium transition-colors ${
                       current
-                        ? "bg-indigo-600 text-white"
+                        ? "bg-sky-300 text-slate-950 text-white"
                         : done
                           ? "bg-emerald-50 text-emerald-700"
-                          : "bg-slate-100 text-slate-400"
+                          : "bg-white/10 text-slate-400"
                     }`}
                   >
                     {PHASE_LABELS[p]}
@@ -417,7 +417,7 @@ export function Interview({ creds, initialMode, jobTitle, onComplete }: Intervie
           <button
             type="button"
             onClick={toggleFullscreen}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/12 bg-slate-950/70 text-slate-300 hover:bg-white/[0.04]"
             title={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
           >
             {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
@@ -444,7 +444,7 @@ export function Interview({ creds, initialMode, jobTitle, onComplete }: Intervie
       {/* Main full-height split workspace */}
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Left: Interviewer Presence + Space Push-to-Answer Control */}
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-4">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-white/12 bg-slate-950/70 p-6 shadow-xs lg:col-span-4">
           <div className="relative flex h-44 w-44 items-center justify-center">
             {(botState === "speaking" || isAnswering) && (
               <div
@@ -476,7 +476,7 @@ export function Interview({ creds, initialMode, jobTitle, onComplete }: Intervie
             </div>
           </div>
 
-          <p className="mt-5 text-base font-semibold text-slate-900">
+          <p className="mt-5 text-base font-semibold text-white">
             {isAnswering
               ? "Listening to your answer..."
               : canStartAnswer
@@ -488,7 +488,7 @@ export function Interview({ creds, initialMode, jobTitle, onComplete }: Intervie
                     : "AI Interviewer"}
           </p>
 
-          <p className="mt-1.5 max-w-xs text-center text-xs leading-relaxed text-slate-500">
+          <p className="mt-1.5 max-w-xs text-center text-xs leading-relaxed text-slate-400">
             {mode === "voice"
               ? isAnswering
                 ? "Speak your full answer. Press Space (or click Stop & Submit) when you finish."
@@ -513,8 +513,8 @@ export function Interview({ creds, initialMode, jobTitle, onComplete }: Intervie
                   isAnswering
                     ? "bg-rose-600 text-white hover:bg-rose-700"
                     : canStartAnswer
-                      ? "bg-indigo-600 text-white hover:bg-indigo-700"
-                      : "bg-slate-200 text-slate-600"
+                      ? "bg-sky-300 text-slate-950 text-white hover:bg-sky-200"
+                      : "bg-slate-200 text-slate-300"
                 }`}
               >
                 {isAnswering ? (
@@ -529,9 +529,9 @@ export function Interview({ creds, initialMode, jobTitle, onComplete }: Intervie
                   </>
                 )}
               </button>
-              <div className="flex items-center gap-2 text-[11px] text-slate-500">
+              <div className="flex items-center gap-2 text-[11px] text-slate-400">
                 <span>Shortcut:</span>
-                <kbd className="rounded border border-slate-300 bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-700 shadow-2xs">
+                <kbd className="rounded border border-white/20 bg-white/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-200 shadow-2xs">
                   Space
                 </kbd>
                 <span>{isAnswering ? "to submit" : "to start"}</span>
@@ -553,7 +553,7 @@ export function Interview({ creds, initialMode, jobTitle, onComplete }: Intervie
             <button
               type="button"
               onClick={handleRepeat}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-slate-950/70 px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-white/[0.04]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Repeat
@@ -562,7 +562,7 @@ export function Interview({ creds, initialMode, jobTitle, onComplete }: Intervie
               <button
                 type="button"
                 onClick={() => setShowTypeBox((s) => !s)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-slate-950/70 px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-white/[0.04]"
               >
                 <Keyboard className="h-3.5 w-3.5" />
                 Type
@@ -580,13 +580,13 @@ export function Interview({ creds, initialMode, jobTitle, onComplete }: Intervie
         </div>
 
         {/* Right: Captions + Typed Input */}
-        <div className="flex min-h-0 flex-col rounded-2xl border border-slate-200 bg-slate-50/70 shadow-xs lg:col-span-8">
-          <div className="flex items-center justify-between rounded-t-2xl border-b border-slate-200 bg-white px-4 py-2.5">
-            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <div className="flex min-h-0 flex-col rounded-2xl border border-white/12 bg-white/[0.04]/70 shadow-xs lg:col-span-8">
+          <div className="flex items-center justify-between rounded-t-2xl border-b border-white/12 bg-slate-950/70 px-4 py-2.5">
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">
               Live Transcript
             </span>
             <span className="text-xs text-slate-400">
-              Phase: <strong className="font-medium text-slate-600">{PHASE_LABELS[phase]}</strong>
+              Phase: <strong className="font-medium text-slate-300">{PHASE_LABELS[phase]}</strong>
             </span>
           </div>
 
@@ -600,7 +600,7 @@ export function Interview({ creds, initialMode, jobTitle, onComplete }: Intervie
                 e.preventDefault();
                 sendTextAnswer(draft);
               }}
-              className="flex items-end gap-2 rounded-b-2xl border-t border-slate-200 bg-white p-3"
+              className="flex items-end gap-2 rounded-b-2xl border-t border-white/12 bg-slate-950/70 p-3"
             >
               <textarea
                 rows={2}
@@ -614,12 +614,12 @@ export function Interview({ creds, initialMode, jobTitle, onComplete }: Intervie
                 }}
                 placeholder="Type your answer (Enter to send, Shift+Enter for newline)..."
                 disabled={sending}
-                className="flex-1 resize-none rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:opacity-60"
+                className="flex-1 resize-none rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:border-indigo-500 focus:bg-slate-950/70 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:opacity-60"
               />
               <button
                 type="submit"
                 disabled={sending || !draft.trim()}
-                className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-sky-300 text-slate-950 px-4 text-sm font-semibold text-white transition hover:bg-sky-200 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Send className="h-4 w-4" />
                 Send
@@ -632,9 +632,9 @@ export function Interview({ creds, initialMode, jobTitle, onComplete }: Intervie
       {/* Confirm End Modal */}
       {confirmEnd && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
-            <h3 className="text-lg font-semibold text-slate-900">End interview now?</h3>
-            <p className="mt-2 text-sm text-slate-500">
+          <div className="w-full max-w-sm rounded-2xl bg-slate-950/70 p-6 shadow-xl">
+            <h3 className="text-lg font-semibold text-white">End interview now?</h3>
+            <p className="mt-2 text-sm text-slate-400">
               We&apos;ll generate your feedback report based on the answers so far. Sessions with
               fewer than 3 scored answers are marked incomplete.
             </p>
@@ -643,7 +643,7 @@ export function Interview({ creds, initialMode, jobTitle, onComplete }: Intervie
                 type="button"
                 onClick={() => setConfirmEnd(false)}
                 disabled={ending}
-                className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="rounded-lg border border-white/12 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/[0.04]"
               >
                 Keep going
               </button>

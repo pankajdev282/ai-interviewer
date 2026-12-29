@@ -8,7 +8,6 @@ import {
   FileText,
   FolderOpen,
   Loader2,
-  ShieldCheck,
   Sparkles,
   Trash2,
   Upload,
@@ -280,17 +279,17 @@ export function Setup({
   if (preparingCreds) {
     return (
       <div className="mx-auto flex min-h-[70vh] max-w-lg flex-col items-center justify-center px-6 text-center">
-        <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 shadow-xs">
+        <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-sky-300/10 text-sky-300 shadow-xs">
           <Loader2 className="h-8 w-8 animate-spin" />
         </div>
-        <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
+        <h2 className="text-2xl font-semibold tracking-tight text-white">
           Preparing your interview
         </h2>
-        <p className="mt-2 text-sm text-slate-500">
+        <p className="mt-2 text-sm text-slate-400">
           Parsing your resume and job description, matching skills, and building tailored
           project, technical, and scenario questions with grading rubrics.
         </p>
-        <div className="mt-8 w-full max-w-xs space-y-2.5 text-left text-xs text-slate-600">
+        <div className="mt-8 w-full max-w-xs space-y-2.5 text-left text-xs text-slate-300">
           {[
             "Extracting text & redacting contact details",
             "Analyzing role requirements & overlap",
@@ -298,7 +297,7 @@ export function Setup({
           ].map((label) => (
             <div
               key={label}
-              className="flex items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-3 py-2"
+              className="flex items-center gap-2.5 rounded-lg border border-white/12 bg-slate-950/70 px-3 py-2"
             >
               <Sparkles className="h-3.5 w-3.5 shrink-0 text-indigo-500" />
               <span>{label}</span>
@@ -312,14 +311,14 @@ export function Setup({
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <div className="mb-8 text-center">
-        <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
+        <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-sky-300/30 bg-sky-300/10 px-3 py-1 text-xs font-medium text-sky-200">
           <Sparkles className="h-3.5 w-3.5" />
           15–20 min AI technical interview
         </div>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-          Practice123 for the role you want
+        <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+          Practice for the role you want
         </h1>
-        <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-500 sm:text-base">
+        <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-400 sm:text-base">
           Upload or reuse a saved resume and job description. Get asked realistic project,
           technical, and scenario questions — and a structured feedback report.
         </p>
@@ -354,14 +353,14 @@ export function Setup({
       )}
 
       {existingSession && existingSession.status !== "failed" && (
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50/70 p-4">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-300/30 bg-sky-300/10/70 p-4">
           <div className="text-sm text-indigo-900">
             <p className="font-medium">
               {existingSession.status === "completed"
                 ? "Your previous feedback report is ready"
                 : "You have an interview session in progress"}
             </p>
-            <p className="text-xs text-indigo-700">
+            <p className="text-xs text-sky-200">
               {existingSession.summary?.job_title || "Saved session"} · Status:{" "}
               {existingSession.status}
             </p>
@@ -370,14 +369,14 @@ export function Setup({
             <button
               type="button"
               onClick={onDiscardExisting}
-              className="rounded-lg border border-indigo-200 bg-white px-3 py-1.5 text-xs font-medium text-indigo-700 hover:bg-indigo-50"
+              className="rounded-lg border border-sky-300/30 bg-slate-950/70 px-3 py-1.5 text-xs font-medium text-sky-200 hover:bg-sky-300/10"
             >
               Start fresh
             </button>
             <button
               type="button"
               onClick={onResumeExisting}
-              className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
+              className="rounded-lg bg-sky-300 text-slate-950 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-200"
             >
               {existingSession.status === "completed" ? "View report" : "Resume"}
             </button>
@@ -394,22 +393,22 @@ export function Setup({
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+        className="space-y-6 rounded-2xl border border-white/12 bg-slate-950/70 p-6 shadow-sm sm:p-8"
       >
         {/* 1. RESUME SECTION */}
         <div>
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-            <label className="text-sm font-medium text-slate-900">
+            <label className="text-sm font-medium text-white">
               1. Resume <span className="font-normal text-slate-400">(PDF or DOCX, max 5 MB)</span>
             </label>
-            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs font-medium">
+            <div className="inline-flex rounded-lg border border-white/12 bg-white/10 p-0.5 text-xs font-medium">
               <button
                 type="button"
                 onClick={() => setResumeMode("upload")}
                 className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 transition ${
                   resumeMode === "upload"
-                    ? "bg-white text-slate-900 shadow-xs"
-                    : "text-slate-500 hover:text-slate-800"
+                    ? "bg-slate-950/70 text-white shadow-xs"
+                    : "text-slate-400 hover:text-slate-100"
                 }`}
               >
                 <Upload className="h-3 w-3" />
@@ -425,8 +424,8 @@ export function Setup({
                 }}
                 className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 transition ${
                   resumeMode === "saved"
-                    ? "bg-white text-slate-900 shadow-xs"
-                    : "text-slate-500 hover:text-slate-800"
+                    ? "bg-slate-950/70 text-white shadow-xs"
+                    : "text-slate-400 hover:text-slate-100"
                 }`}
               >
                 <FolderOpen className="h-3 w-3" />
@@ -451,10 +450,10 @@ export function Setup({
                 onClick={() => fileInputRef.current?.click()}
                 className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-7 text-center transition-colors ${
                   dragActive
-                    ? "border-indigo-500 bg-indigo-50"
+                    ? "border-indigo-500 bg-sky-300/10"
                     : resume
                       ? "border-emerald-300 bg-emerald-50/40"
-                      : "border-slate-200 bg-slate-50 hover:border-indigo-300 hover:bg-slate-50/70"
+                      : "border-white/12 bg-white/[0.04] hover:border-indigo-300 hover:bg-white/[0.04]/70"
                 }`}
               >
                 <input
@@ -467,15 +466,15 @@ export function Setup({
                 {resume ? (
                   <>
                     <CheckCircle2 className="mb-2 h-7 w-7 text-emerald-600" />
-                    <p className="text-sm font-medium text-slate-900">{resume.name}</p>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="text-sm font-medium text-white">{resume.name}</p>
+                    <p className="mt-1 text-xs text-slate-400">
                       {(resume.size / 1024).toFixed(0)} KB · Click to replace
                     </p>
                   </>
                 ) : (
                   <>
                     <Upload className="mb-2 h-7 w-7 text-slate-400" />
-                    <p className="text-sm font-medium text-slate-700">
+                    <p className="text-sm font-medium text-slate-200">
                       Drop your resume here, or click to browse
                     </p>
                     <p className="mt-1 text-xs text-slate-400">
@@ -486,20 +485,20 @@ export function Setup({
               </div>
 
               {resume && (
-                <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] p-3">
                   <input
                     type="text"
                     value={resumeLabel}
                     onChange={(e) => setResumeLabel(e.target.value)}
                     placeholder="Label (e.g. Backend Engineer Resume)"
-                    className="min-w-[180px] flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none"
+                    className="min-w-[180px] flex-1 rounded-lg border border-white/12 bg-slate-950/70 px-3 py-1.5 text-xs text-white placeholder-slate-400 focus:border-indigo-500 focus:outline-none"
                   />
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-slate-600">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-slate-300">
                     <input
                       type="checkbox"
                       checked={saveResumeFlag}
                       onChange={(e) => setSaveResumeFlag(e.target.checked)}
-                      className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600"
+                      className="h-3.5 w-3.5 rounded border-white/20 text-sky-300"
                     />
                     Save on start
                   </label>
@@ -507,7 +506,7 @@ export function Setup({
                     type="button"
                     onClick={handleSaveResumeNow}
                     disabled={savingResume}
-                    className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-700 hover:bg-indigo-100 disabled:opacity-60"
+                    className="inline-flex items-center gap-1 rounded-lg border border-sky-300/30 bg-sky-300/10 px-3 py-1.5 text-xs font-medium text-sky-200 hover:bg-indigo-100 disabled:opacity-60"
                   >
                     <Bookmark className="h-3.5 w-3.5" />
                     {savingResume ? "Saving..." : "Save now"}
@@ -516,7 +515,7 @@ export function Setup({
               )}
             </div>
           ) : savedResumes.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-6 py-8 text-center text-xs text-slate-500">
+            <div className="rounded-xl border border-dashed border-white/12 bg-white/[0.04] px-6 py-8 text-center text-xs text-slate-400">
               No saved resumes yet. Upload one and click <strong>Save now</strong> or check{" "}
               <strong>Save on start</strong>.
             </div>
@@ -530,21 +529,21 @@ export function Setup({
                     onClick={() => setSelectedResumeId(item.id)}
                     className={`flex cursor-pointer items-start justify-between gap-3 rounded-xl border p-3.5 transition ${
                       selected
-                        ? "border-indigo-500 bg-indigo-50/60 ring-1 ring-indigo-500/30"
-                        : "border-slate-200 bg-slate-50/60 hover:border-indigo-300"
+                        ? "border-indigo-500 bg-sky-300/10/60 ring-1 ring-indigo-500/30"
+                        : "border-white/12 bg-white/[0.04]/60 hover:border-indigo-300"
                     }`}
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <FileText className="h-4 w-4 shrink-0 text-indigo-600" />
-                        <p className="truncate text-sm font-medium text-slate-900">{item.label}</p>
+                        <FileText className="h-4 w-4 shrink-0 text-sky-300" />
+                        <p className="truncate text-sm font-medium text-white">{item.label}</p>
                         {selected && (
-                          <span className="rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-medium text-white">
+                          <span className="rounded-full bg-sky-300 text-slate-950 px-2 py-0.5 text-[10px] font-medium text-white">
                             Selected
                           </span>
                         )}
                       </div>
-                      <p className="mt-1 truncate text-xs text-slate-500">
+                      <p className="mt-1 truncate text-xs text-slate-400">
                         {item.filename} · {item.char_count.toLocaleString()} chars (PII redacted)
                       </p>
                       <p className="mt-1 line-clamp-1 text-xs text-slate-400">{item.preview}</p>
@@ -570,7 +569,7 @@ export function Setup({
         {/* 2. JOB DESCRIPTION SECTION */}
         <div>
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-            <label htmlFor="jd" className="text-sm font-medium text-slate-900">
+            <label htmlFor="jd" className="text-sm font-medium text-white">
               2. Job description
             </label>
             <div className="flex items-center gap-3">
@@ -585,14 +584,14 @@ export function Setup({
                   {jd.trim().length.toLocaleString()} / 10,000
                 </span>
               )}
-              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs font-medium">
+              <div className="inline-flex rounded-lg border border-white/12 bg-white/10 p-0.5 text-xs font-medium">
                 <button
                   type="button"
                   onClick={() => setJdMode("paste")}
                   className={`rounded-md px-2.5 py-1 transition ${
                     jdMode === "paste"
-                      ? "bg-white text-slate-900 shadow-xs"
-                      : "text-slate-500 hover:text-slate-800"
+                      ? "bg-slate-950/70 text-white shadow-xs"
+                      : "text-slate-400 hover:text-slate-100"
                   }`}
                 >
                   Paste new
@@ -607,8 +606,8 @@ export function Setup({
                   }}
                   className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 transition ${
                     jdMode === "saved"
-                      ? "bg-white text-slate-900 shadow-xs"
-                      : "text-slate-500 hover:text-slate-800"
+                      ? "bg-slate-950/70 text-white shadow-xs"
+                      : "text-slate-400 hover:text-slate-100"
                   }`}
                 >
                   <Briefcase className="h-3 w-3" />
@@ -629,30 +628,30 @@ export function Setup({
                 }}
                 rows={6}
                 placeholder="Paste the full job description including role title, required skills, and responsibilities..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-relaxed text-slate-900 placeholder-slate-400 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="w-full rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3 text-sm leading-relaxed text-white placeholder-slate-400 transition focus:border-indigo-500 focus:bg-slate-950/70 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               />
 
-              <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] p-3">
                 <input
                   type="text"
                   value={jdTitle}
                   onChange={(e) => setJdTitle(e.target.value)}
                   placeholder="Role title (e.g. Senior Python Engineer)"
-                  className="min-w-[160px] flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none"
+                  className="min-w-[160px] flex-1 rounded-lg border border-white/12 bg-slate-950/70 px-3 py-1.5 text-xs text-white placeholder-slate-400 focus:border-indigo-500 focus:outline-none"
                 />
                 <input
                   type="text"
                   value={jdCompany}
                   onChange={(e) => setJdCompany(e.target.value)}
                   placeholder="Company (optional)"
-                  className="w-36 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none"
+                  className="w-36 rounded-lg border border-white/12 bg-slate-950/70 px-3 py-1.5 text-xs text-white placeholder-slate-400 focus:border-indigo-500 focus:outline-none"
                 />
-                <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-slate-600">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-slate-300">
                   <input
                     type="checkbox"
                     checked={saveJdFlag}
                     onChange={(e) => setSaveJdFlag(e.target.checked)}
-                    className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600"
+                    className="h-3.5 w-3.5 rounded border-white/20 text-sky-300"
                   />
                   Save on start
                 </label>
@@ -660,7 +659,7 @@ export function Setup({
                   type="button"
                   onClick={handleSaveJdNow}
                   disabled={savingJd || jd.trim().length < 100}
-                  className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-700 hover:bg-indigo-100 disabled:opacity-50"
+                  className="inline-flex items-center gap-1 rounded-lg border border-sky-300/30 bg-sky-300/10 px-3 py-1.5 text-xs font-medium text-sky-200 hover:bg-indigo-100 disabled:opacity-50"
                 >
                   <Bookmark className="h-3.5 w-3.5" />
                   {savingJd ? "Saving..." : "Save JD"}
@@ -668,7 +667,7 @@ export function Setup({
               </div>
             </div>
           ) : savedJds.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-6 py-8 text-center text-xs text-slate-500">
+            <div className="rounded-xl border border-dashed border-white/12 bg-white/[0.04] px-6 py-8 text-center text-xs text-slate-400">
               No saved job descriptions yet. Paste one and click <strong>Save JD</strong> or check{" "}
               <strong>Save on start</strong>.
             </div>
@@ -682,26 +681,26 @@ export function Setup({
                     onClick={() => setSelectedJdId(item.id)}
                     className={`flex cursor-pointer items-start justify-between gap-3 rounded-xl border p-3.5 transition ${
                       selected
-                        ? "border-indigo-500 bg-indigo-50/60 ring-1 ring-indigo-500/30"
-                        : "border-slate-200 bg-slate-50/60 hover:border-indigo-300"
+                        ? "border-indigo-500 bg-sky-300/10/60 ring-1 ring-indigo-500/30"
+                        : "border-white/12 bg-white/[0.04]/60 hover:border-indigo-300"
                     }`}
                   >
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <Briefcase className="h-4 w-4 shrink-0 text-indigo-600" />
-                        <p className="truncate text-sm font-medium text-slate-900">{item.title}</p>
+                        <Briefcase className="h-4 w-4 shrink-0 text-sky-300" />
+                        <p className="truncate text-sm font-medium text-white">{item.title}</p>
                         {item.company && (
-                          <span className="rounded-md bg-slate-200/70 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                          <span className="rounded-md bg-slate-200/70 px-1.5 py-0.5 text-[10px] font-medium text-slate-300">
                             {item.company}
                           </span>
                         )}
                         {selected && (
-                          <span className="rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-medium text-white">
+                          <span className="rounded-full bg-sky-300 text-slate-950 px-2 py-0.5 text-[10px] font-medium text-white">
                             Selected
                           </span>
                         )}
                       </div>
-                      <p className="mt-1 line-clamp-2 text-xs text-slate-500">{item.preview}</p>
+                      <p className="mt-1 line-clamp-2 text-xs text-slate-400">{item.preview}</p>
                     </div>
                     <button
                       type="button"
@@ -721,15 +720,15 @@ export function Setup({
           )}
         </div>
 
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs leading-relaxed text-slate-600">
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/12 bg-white/[0.04]/70 p-4 text-xs leading-relaxed text-slate-300">
           <input
             type="checkbox"
             checked={consent}
             onChange={(e) => setConsent(e.target.checked)}
-            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+            className="mt-0.5 h-4 w-4 rounded border-white/20 text-sky-300 focus:ring-indigo-500"
           />
           <span>
-            <strong className="font-medium text-slate-800">Consent &amp; privacy:</strong> I agree
+            <strong className="font-medium text-slate-100">Consent &amp; privacy:</strong> I agree
             to have my redacted resume text, job description, and interview answers processed by
             configured third-party services (Deepgram for speech, LLM provider for questioning &amp;
             scoring, and LangSmith if enabled). Raw audio is not stored. This is practice feedback,
@@ -744,15 +743,11 @@ export function Setup({
           </div>
         )}
 
-        <div className="flex flex-col items-stretch justify-between gap-3 pt-2 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-2 text-xs text-slate-500">
-            <ShieldCheck className="h-4 w-4 text-emerald-600" />
-            <span>No API keys in browser · Delete anytime</span>
-          </div>
+        <div className="flex flex-col items-stretch justify-end gap-3 pt-2 sm:flex-row sm:items-center">
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-300 text-slate-950 px-6 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-sky-200 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? (
               <>

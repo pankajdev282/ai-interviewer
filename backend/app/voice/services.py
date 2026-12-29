@@ -1,19 +1,28 @@
-"""Swappable STT / TTS / VAD factories (Section 3)."""
+"""Swappable STT / TTS / VAD factories supporting Sarvam AI and Deepgram."""
 
 from __future__ import annotations
 
 from ..config import get_settings
 
 
+def _use_sarvam() -> bool:
+    settings = get_settings()
+    provider = settings.voice_provider.strip().lower()
+    if provider == "sarvam":
+        return True
+    if provider == "deepgram":
+        return False
+    return bool(settings.sarvam_api_key.strip() and not settings.deepgram_api_key.strip())
+
+
 def create_stt():
-    """Create streaming Deepgram Nova-3 STT service."""
+    """Create streaming Deepgram STT service."""
+    settings = get_settings()
     from pipecat.services.deepgram.stt import DeepgramSTTService
 
-    settings = get_settings()
     if not settings.deepgram_api_key:
-        raise RuntimeError("DEEPGRAM_API_KEY is required for voice mode.")
+        raise RuntimeError("DEEPGRAM_API_KEY is required for Deepgram STT.")
 
-    # Use Settings dataclass if supported in the installed Pipecat version, else kwargs
     if hasattr(DeepgramSTTService, "Settings"):
         return DeepgramSTTService(
             api_key=settings.deepgram_api_key,
@@ -29,20 +38,21 @@ def create_stt():
 
 
 def create_tts():
-    """Create streaming Deepgram Aura-2 TTS service."""
-    from pipecat.services.deepgram.tts import DeepgramTTSService
-
+    """Create streaming Sarvam AI TTS service."""
     settings = get_settings()
-    if not settings.deepgram_api_key:
-        raise RuntimeError("DEEPGRAM_API_KEY is required for voice mode.")
+    from pipecat.services.sarvam.tts import SarvamTTSService
 
-    voice = settings.tts_voice or "aura-2-thalia-en"
-    if hasattr(DeepgramTTSService, "Settings"):
-        return DeepgramTTSService(
-            api_key=settings.deepgram_api_key,
-            settings=DeepgramTTSService.Settings(voice=voice),
-        )
-    return DeepgramTTSService(api_key=settings.deepgram_api_key, voice=voice)
+    if not settings.sarvam_api_key:
+        raise RuntimeError("SARVAM_API_KEY is required for Sarvam TTS.")
+
+    return SarvamTTSService(
+        api_key=settings.sarvam_api_key,
+        settings=SarvamTTSService.Settings(
+            model=settings.sarvam_tts_model,
+            voice=settings.sarvam_tts_voice,
+            language=settings.sarvam_stt_language,
+        ),
+    )
 
 
 def create_vad_analyzer():

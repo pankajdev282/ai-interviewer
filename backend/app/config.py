@@ -25,8 +25,16 @@ class Settings(BaseSettings):
     # Security & CORS
     app_secret: str = "change-me"
     frontend_origin: str = "http://localhost:5173"
+    google_client_id: str = ""
+    auth_token_ttl_seconds: int = 60 * 60 * 24 * 7  # 7 days
 
-    # Speech (Deepgram)
+    # Speech (Sarvam AI or Deepgram)
+    voice_provider: str = "sarvam"  # "sarvam" | "deepgram"
+    sarvam_api_key: str = ""
+    sarvam_stt_model: str = "saaras:v3"
+    sarvam_stt_language: str = "en-IN"
+    sarvam_tts_model: str = "bulbul:v3"
+    sarvam_tts_voice: str = "priya"
     deepgram_api_key: str = ""
     stt_model: str = "nova-3"
     stt_language: str = "en-IN"
@@ -113,7 +121,7 @@ class Settings(BaseSettings):
 
     @property
     def voice_configured(self) -> bool:
-        return bool(self.deepgram_api_key.strip())
+        return bool(self.deepgram_api_key.strip() and self.sarvam_api_key.strip())
 
     @property
     def llm_configured(self) -> bool:

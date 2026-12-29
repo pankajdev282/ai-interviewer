@@ -80,21 +80,21 @@ export function DeviceCheck({ status, onStart, onBack }: DeviceCheckProps) {
       <button
         type="button"
         onClick={onBack}
-        className="mb-6 inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800"
+        className="mb-6 inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-slate-100"
       >
         <ArrowLeft className="h-4 w-4" />
         Back to setup
       </button>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <div className="rounded-2xl border border-white/12 bg-slate-950/70 p-6 shadow-sm sm:p-8">
         <div className="mb-6">
           <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
             Interview plan ready
           </span>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-white">
             {summary?.job_title || "Technical Interview"}
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-400">
             {summary?.question_count || "8–10"} tailored questions across Intro, Projects, Technical,
             Scenarios, and Q&amp;A · Target {Math.round(status.target_seconds / 60)} min.
           </p>
@@ -103,7 +103,7 @@ export function DeviceCheck({ status, onStart, onBack }: DeviceCheckProps) {
               {summary.matched_skills.map((skill) => (
                 <span
                   key={skill}
-                  className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600"
+                  className="rounded-md bg-white/10 px-2 py-0.5 text-xs font-medium text-slate-300"
                 >
                   {skill}
                 </span>
@@ -112,19 +112,19 @@ export function DeviceCheck({ status, onStart, onBack }: DeviceCheckProps) {
           )}
         </div>
 
-        <div className="space-y-4 border-t border-slate-100 pt-6">
-          <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <div className="space-y-4 border-t border-white/10 pt-6">
+          <div className="flex items-center justify-between rounded-xl border border-white/12 bg-white/[0.04] p-4">
             <div className="flex items-center gap-3">
               <div
                 className={`flex h-10 w-10 items-center justify-center rounded-full ${
-                  stream ? "bg-emerald-100 text-emerald-700" : "bg-slate-200 text-slate-600"
+                  stream ? "bg-emerald-100 text-emerald-700" : "bg-slate-200 text-slate-300"
                 }`}
               >
                 {stream ? <Mic className="h-5 w-5" /> : <MicOff className="h-5 w-5" />}
               </div>
               <div>
-                <p className="text-sm font-medium text-slate-900">Microphone check</p>
-                <p className="text-xs text-slate-500">
+                <p className="text-sm font-medium text-white">Microphone check</p>
+                <p className="text-xs text-slate-400">
                   {stream ? "Speak to verify the meter moves" : "Permission required for live voice"}
                 </p>
               </div>
@@ -142,14 +142,14 @@ export function DeviceCheck({ status, onStart, onBack }: DeviceCheckProps) {
             )}
           </div>
 
-          <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div className="flex items-center justify-between rounded-xl border border-white/12 bg-white/[0.04] p-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-indigo-700">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-sky-200">
                 <Volume2 className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-sm font-medium text-slate-900">Speaker check</p>
-                <p className="text-xs text-slate-500">
+                <p className="text-sm font-medium text-white">Speaker check</p>
+                <p className="text-xs text-slate-400">
                   {soundTested ? "Chime played — confirm you heard it" : "Play a soft chime to test audio"}
                 </p>
               </div>
@@ -157,15 +157,15 @@ export function DeviceCheck({ status, onStart, onBack }: DeviceCheckProps) {
             <button
               type="button"
               onClick={playTestTone}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-slate-950/70 px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-white/10"
             >
               <Play className="h-3.5 w-3.5" />
               Test Sound
             </button>
           </div>
 
-          <div className="flex items-start gap-2.5 rounded-xl bg-indigo-50/60 px-4 py-3 text-xs text-indigo-800">
-            <Headphones className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" />
+          <div className="flex items-start gap-2.5 rounded-xl bg-sky-300/10/60 px-4 py-3 text-xs text-indigo-800">
+            <Headphones className="mt-0.5 h-4 w-4 shrink-0 text-sky-300" />
             <span>
               Headphones are recommended to prevent echo. Browser echo cancellation and noise
               suppression are enabled automatically.
@@ -180,8 +180,8 @@ export function DeviceCheck({ status, onStart, onBack }: DeviceCheckProps) {
           )}
 
           {!status.voice_available && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
-              <Keyboard className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
+            <div className="flex items-start gap-2.5 rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3 text-xs text-slate-300">
+              <Keyboard className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
               <span>
                 Live voice is not active yet because <code>DEEPGRAM_API_KEY</code> or Pipecat voice
                 packages aren&apos;t configured. You can take the full interview in text mode right now.
@@ -194,7 +194,7 @@ export function DeviceCheck({ status, onStart, onBack }: DeviceCheckProps) {
           <button
             type="button"
             onClick={() => handleChoose("text")}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/12 bg-slate-950/70 px-5 py-3 text-sm font-medium text-slate-200 hover:bg-white/[0.04]"
           >
             <Keyboard className="h-4 w-4" />
             Continue in Text Mode
@@ -203,7 +203,7 @@ export function DeviceCheck({ status, onStart, onBack }: DeviceCheckProps) {
             type="button"
             disabled={!status.voice_available}
             onClick={() => handleChoose("voice")}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-300 text-slate-950 px-6 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-sky-200 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Mic className="h-4 w-4" />
             Start Voice Interview

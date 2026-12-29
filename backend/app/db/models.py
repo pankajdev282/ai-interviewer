@@ -17,10 +17,35 @@ class Base(DeclarativeBase):
     pass
 
 
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False, index=True)
+    full_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    password_hash: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    auth_provider: Mapped[str] = mapped_column(String(32), nullable=False, default="local")
+    # auth_provider: "local" | "google"
+    google_sub: Mapped[Optional[str]] = mapped_column(String(255), unique=True, nullable=True, index=True)
+    avatar_url: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+    sessions: Mapped[list["InterviewSession"]] = relationship(back_populates="user")
+    saved_resumes: Mapped[list["SavedResume"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
+    saved_jds: Mapped[list["SavedJD"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
+
+
 class InterviewSession(Base):
     __tablename__ = "sessions"
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[Optional[str]] = mapped_column(
+        String(64), ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     token_hash: Mapped[str] = mapped_column(String(128), nullable=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="preparing")
     # statuses: preparing, ready, active, paused, completed, abandoned, failed
@@ -54,6 +79,7 @@ class InterviewSession(Base):
     report: Mapped[Optional["ReportRecord"]] = relationship(
         back_populates="session", uselist=False, cascade="all, delete-orphan"
     )
+    user: Mapped[Optional["User"]] = relationship(back_populates="sessions")
 
     __table_args__ = (Index("ix_sessions_status_created", "status", "created_at"),)
 
@@ -120,19 +146,29 @@ class SavedResume(Base):
     __tablename__ = "saved_resumes"
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[Optional[str]] = mapped_column(
+        String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True
+    )
     label: Mapped[str] = mapped_column(String(160), nullable=False)
     filename: Mapped[str] = mapped_column(String(255), nullable=False)
     content_text: Mapped[str] = mapped_column(Text, nullable=False)
     char_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
+    user: Mapped[Optional["User"]] = relationship(back_populates="saved_resumes")
+
 
 class SavedJD(Base):
     __tablename__ = "saved_jds"
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[Optional[str]] = mapped_column(
+        String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True
+    )
     title: Mapped[str] = mapped_column(String(160), nullable=False)
     company: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
     content_text: Mapped[str] = mapped_column(Text, nullable=False)
     char_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+    user: Mapped[Optional["User"]] = relationship(back_populates="saved_jds")

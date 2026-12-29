@@ -22,7 +22,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..config import get_settings
-from ..db.models import InterviewSession, PlanRecord, SavedJD, SavedResume, TurnRecord, utcnow
+from ..db.models import InterviewSession, PlanRecord, SavedJD, SavedResume, TurnRecord, User, utcnow
 from ..db.session import delete_checkpoints, get_db
 from ..documents.parser import extract_resume_text, validate_jd_text
 from ..security import create_session_limiter, generate_session_token, hash_token
@@ -34,7 +34,7 @@ from ..services.interview_service import (
     start_or_resume_session,
 )
 from ..voice.pipeline import is_voice_runtime_available
-from .deps import get_authenticated_session
+from .deps import get_authenticated_session, get_current_user
 
 router = APIRouter(prefix="/api/sessions", tags=["sessions"])
 
@@ -66,6 +66,7 @@ async def create_session(
     jd_title: Optional[str] = Form(default=None),
     jd_company: Optional[str] = Form(default=None),
     consent: bool = Form(...),
+    current_user: Optional[User] = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     settings = get_settings()
@@ -92,8 +93,10 @@ async def create_session(
     cleaned_jd = ""
     if jd_id:
         saved_jd = await db.get(SavedJD, jd_id)
-        if not saved_jd:
+        if not saved_jd or (current_user and saved_jd.user_id != current_user.id):
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Saved job description not found.")
+        if not current_user and saved_jd.user_id is not None:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Sign in to use saved job descriptions.")
         cleaned_jd = saved_jd.content_text
     elif jd:
         try:
@@ -123,8 +126,10 @@ async def create_session(
     uploaded_filename = ""
     if resume_id:
         saved_res = await db.get(SavedResume, resume_id)
-        if not saved_res:
+        if not saved_res or (current_user and saved_res.user_id != current_user.id):
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Saved resume not found.")
+        if not current_user and saved_res.user_id is not None:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Sign in to use saved resumes.")
         resume_text = saved_res.content_text
     elif resume is not None and (resume.filename or ""):
         data = await resume.read(settings.max_upload_bytes + 1)
@@ -145,11 +150,18 @@ async def create_session(
         )
 
     # Optionally save newly uploaded resume / pasted JD into the reusable library
-    if save_resume and not resume_id and resume_text:
+    if (save_resume and not resume_id and resume_text) or (save_jd and not jd_id and cleaned_jd):
+        if not current_user:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Please sign in to save resumes and job descriptions to your account.",
+            )
+    if save_resume and not resume_id and resume_text and current_user:
         clean_label = (resume_label or "").strip() or uploaded_filename.rsplit(".", 1)[0][:160]
         db.add(
             SavedResume(
                 id=str(uuid.uuid4()),
+                user_id=current_user.id,
                 label=clean_label[:160],
                 filename=uploaded_filename[:255],
                 content_text=resume_text,
@@ -158,12 +170,13 @@ async def create_session(
             )
         )
 
-    if save_jd and not jd_id and cleaned_jd:
+    if save_jd and not jd_id and cleaned_jd and current_user:
         first_line = next((ln.strip() for ln in cleaned_jd.splitlines() if ln.strip()), "Saved JD")
         clean_title = (jd_title or "").strip() or first_line[:80]
         db.add(
             SavedJD(
                 id=str(uuid.uuid4()),
+                user_id=current_user.id,
                 title=clean_title[:160],
                 company=(jd_company or "").strip()[:120] or None,
                 content_text=cleaned_jd,
@@ -176,6 +189,7 @@ async def create_session(
     token = generate_session_token()
     session = InterviewSession(
         id=session_id,
+        user_id=current_user.id if current_user else None,
         token_hash=hash_token(token),
         status="preparing",
         mode="voice" if (settings.voice_configured and is_voice_runtime_available()) else "text",
