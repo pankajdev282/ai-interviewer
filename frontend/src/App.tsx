@@ -176,7 +176,7 @@ export default function App() {
           </button>
 
           <div className="flex items-center gap-3 text-xs text-slate-400">
-            <span className="hidden sm:inline">English · Practice room</span>
+            {/* <span className="hidden sm:inline">English · Practice room</span> */}
             {user ? (
               <div className="flex items-center gap-2">
                 {user.avatar_url && !avatarError ? (

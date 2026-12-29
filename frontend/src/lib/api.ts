@@ -60,17 +60,8 @@ export class ApiError extends Error {
   }
 }
 
-async function parseError(res: Response): Promise<string> {
-  try {
-    const data = await res.json();
-    if (typeof data?.detail === "string") return data.detail;
-    if (Array.isArray(data?.detail)) {
-      return data.detail.map((e: { msg?: string }) => e.msg || "Invalid input").join(". ");
-    }
-    return data?.message || `Request failed (${res.status})`;
-  } catch {
-    return `Request failed (${res.status})`;
-  }
+async function parseError(_res: Response): Promise<string> {
+  return "Something went wrong";
 }
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
